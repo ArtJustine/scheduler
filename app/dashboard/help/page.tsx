@@ -3,7 +3,6 @@
 import type React from "react"
 import { useState } from "react"
 import Link from "next/link"
-import { addDoc, collection } from "firebase/firestore"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -12,7 +11,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/components/ui/use-toast"
 import { useAuth } from "@/lib/auth-provider"
-import { firebaseDb } from "@/lib/firebase-client"
+import { submitHelpRequest } from "@/lib/firebase/help"
 
 const STEPS = [
   { title: "1. Connect an account", text: "Pick a platform and sign in to it.", href: "/dashboard/connections", action: "Open Connections" },
@@ -38,16 +37,14 @@ export default function HelpPage() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!user || !firebaseDb) return
+    if (!user) return
     setSending(true)
     try {
-      await addDoc(collection(firebaseDb, "help_requests"), {
-        userId: user.uid,
-        email: user.email,
+      await submitHelpRequest({
+        name: user.displayName || user.email || "Chiyu user",
+        email: user.email || "",
         subject: subject.trim(),
         message: message.trim(),
-        status: "open",
-        createdAt: new Date().toISOString(),
       })
       setSubject("")
       setMessage("")

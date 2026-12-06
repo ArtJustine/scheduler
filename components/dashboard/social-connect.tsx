@@ -171,7 +171,7 @@ export function SocialConnect({ connectedAccounts = [], onConnect, onDisconnect 
   ]
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 lg:grid-cols-3">
       {platforms.map((platform) => {
         const connectedAccount = connectedAccounts.find(
           (account) => account.platform.toLowerCase() === platform.name.toLowerCase(),

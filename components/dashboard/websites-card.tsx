@@ -82,14 +82,14 @@ export function WebsitesCard() {
           </div>
         ) : (
           sites.map((site) => (
-            <div key={site.id} className="rounded-lg border p-4 space-y-3">
-              <div className="flex items-center justify-between gap-3">
+            <div key={site.id} className="min-w-0 rounded-lg border p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{site.name}</span>
                     <Badge variant={site.connected ? "default" : "secondary"}>{site.connected ? "Connected" : "Not connected"}</Badge>
                   </div>
-                  <a href={site.url} target="_blank" rel="noreferrer" className="text-sm text-muted-foreground inline-flex items-center gap-1 hover:underline">
+                  <a href={site.url} target="_blank" rel="noreferrer" className="text-sm text-muted-foreground inline-flex max-w-full items-center gap-1 break-all hover:underline">
                     {site.url.replace("https://", "")} <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
@@ -111,9 +111,9 @@ export function WebsitesCard() {
                     <p className="text-muted-foreground">No articles yet. Ask Claude to schedule one.</p>
                   ) : (
                     site.recent.map((a) => (
-                      <div key={a.id} className="flex items-center justify-between gap-2">
-                        <span className="truncate">{a.title}</span>
-                        <span className="flex items-center gap-2 shrink-0 text-muted-foreground">
+                      <div key={a.id} className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+                        <span className="min-w-0 sm:truncate">{a.title}</span>
+                        <span className="flex flex-wrap items-center gap-2 text-muted-foreground sm:shrink-0">
                           {a.status === "scheduled" ? new Date(a.scheduledFor).toLocaleString() : null}
                           <Badge variant={a.status === "failed" ? "destructive" : "secondary"}>{statusLabel[a.status] || a.status}</Badge>
                         </span>

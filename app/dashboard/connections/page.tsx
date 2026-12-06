@@ -181,7 +181,7 @@ export default function ConnectionsPage() {
         <h1 className="text-2xl font-bold tracking-tight">Connections</h1>
       </div>
       <p className="text-muted-foreground">Connect your social accounts and websites to schedule and publish content</p>
-      <div className="grid gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
         <Card>
           <CardHeader>
             <CardTitle>Platforms</CardTitle>

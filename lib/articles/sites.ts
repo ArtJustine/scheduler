@@ -4,7 +4,7 @@
  * Add a site here only after checking how its article file is shaped.
  */
 
-export type SiteId = "artgonzales-dev" | "fewmacslatr" | "fyxx"
+export type SiteId = "artgonzales-dev" | "fewmacslatr" | "fyxx" | "smarterhomeph"
 
 export type SiteConfig = {
   id: SiteId
@@ -54,7 +54,20 @@ export const SITES: Record<SiteId, SiteConfig> = {
     baseUrl: "https://fyxx.app",
     articlePath: ({ slug }) => `/blog/${slug}`,
   },
+  smarterhomeph: {
+    id: "smarterhomeph",
+    name: "Smarter Home PH",
+    repo: "ArtJustine/smarterhomeph",
+    branch: "main",
+    file: "content/chiyu-posts.ts",
+    anchor: "export const CHIYU_POSTS: ChiyuPost[] = [",
+    baseUrl: "https://smarterhomephilippines.com",
+    articlePath: ({ slug }) => `/blog/${slug}`,
+  },
 }
+
+// Smarter Home PH shows this when an article has no image of its own
+export const SMARTERHOME_DEFAULT_IMAGE = "https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=1200&auto=format&fit=crop"
 
 // Fyxx loads images through next/image, which only allows this host
 export const FYXX_IMAGE_HOST = "images.unsplash.com"

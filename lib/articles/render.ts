@@ -84,6 +84,24 @@ export function renderEntry(site: SiteId, a: ArticleInput): string {
     ].join("\n")
   }
 
+  if (site === "smarterhomeph") {
+    return [
+      "  {",
+      `    slug: ${q(a.slug)},`,
+      `    title: ${q(a.title)},`,
+      `    description: ${q(a.description)},`,
+      `    excerpt: ${q(a.excerpt || a.description)},`,
+      `    author: ${q(a.author)},`,
+      `    date: ${q(longDate(a.publishDate))},`,
+      `    isoDate: ${q(a.publishDate)},`,
+      `    category: ${q(a.category || "Smart Home")},`,
+      `    readTime: ${q(readTime(a.body))},`,
+      `    image: ${q(a.image || "")},`,
+      `    content: ${tpl(markdownToHtml(a.body))},`,
+      "  },",
+    ].join("\n")
+  }
+
   return [
     "  {",
     `    slug: ${q(a.slug)},`,

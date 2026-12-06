@@ -181,47 +181,47 @@ export default function SettingsPage() {
       </div>
 
       <Tabs key={defaultTab} defaultValue={defaultTab} className="space-y-6">
-        <TabsList className="bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-border/50 h-auto flex-wrap justify-start">
+        <TabsList className="bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-border/50 h-auto flex w-full justify-start overflow-x-auto flex-nowrap sm:w-fit sm:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <TabsTrigger
             value="profile"
-            className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white text-muted-foreground hover:text-foreground transition-all duration-200"
+            className="shrink-0 whitespace-nowrap rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white text-muted-foreground hover:text-foreground transition-all duration-200"
           >
             Profile
           </TabsTrigger>
           <TabsTrigger
             value="account"
-            className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white text-muted-foreground hover:text-foreground transition-all duration-200"
+            className="shrink-0 whitespace-nowrap rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white text-muted-foreground hover:text-foreground transition-all duration-200"
           >
             Account
           </TabsTrigger>
           <TabsTrigger
             value="appearance"
-            className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white text-muted-foreground hover:text-foreground transition-all duration-200"
+            className="shrink-0 whitespace-nowrap rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white text-muted-foreground hover:text-foreground transition-all duration-200"
           >
             Appearance
           </TabsTrigger>
           <TabsTrigger
             value="notifications"
-            className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white text-muted-foreground hover:text-foreground transition-all duration-200"
+            className="shrink-0 whitespace-nowrap rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white text-muted-foreground hover:text-foreground transition-all duration-200"
           >
             Notifications
           </TabsTrigger>
           <TabsTrigger
             value="connections"
-            className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white text-muted-foreground hover:text-foreground transition-all duration-200"
+            className="shrink-0 whitespace-nowrap rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white text-muted-foreground hover:text-foreground transition-all duration-200"
           >
             Connections
           </TabsTrigger>
           <TabsTrigger
             value="trends"
-            className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white text-muted-foreground hover:text-foreground transition-all duration-200"
+            className="shrink-0 whitespace-nowrap rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white text-muted-foreground hover:text-foreground transition-all duration-200"
           >
             Trends Config
           </TabsTrigger>
           {isAdmin && (
           <TabsTrigger
             value="scheduler"
-            className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white text-muted-foreground hover:text-foreground transition-all duration-200"
+            className="shrink-0 whitespace-nowrap rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white text-muted-foreground hover:text-foreground transition-all duration-200"
           >
             Scheduler
           </TabsTrigger>

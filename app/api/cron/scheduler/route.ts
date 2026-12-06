@@ -2,6 +2,7 @@ import { getAuthedUser } from "@/lib/server-auth"
 import { NextResponse, after } from "next/server"
 import { checkScheduledPosts } from "@/lib/scheduler-service"
 import { config } from "@/lib/config"
+import { checkScheduledArticles } from "@/lib/articles/service"
 
 // Force dynamic rendering — cron routes must never be statically pre-rendered
 export const dynamic = "force-dynamic"
@@ -36,6 +37,12 @@ async function handle(request: Request) {
       console.log("Cron: Scheduler completed at", new Date().toISOString())
     } catch (error: any) {
       console.error("Cron: Error:", error?.message || error)
+    }
+    // Articles run on their own so a failed social post never blocks them
+    try {
+      await checkScheduledArticles()
+    } catch (error: any) {
+      console.error("Cron: Article error:", error?.message || error)
     }
   })
 

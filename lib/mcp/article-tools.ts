@@ -1,0 +1,264 @@
+import { z } from "zod"
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
+import { adminDb } from "@/lib/firebase-admin"
+import { SITES, SITE_IDS, FEWMACSLATR_CATEGORIES, type SiteId } from "@/lib/articles/sites"
+
+/**
+ * Article scheduling tools. Articles are saved in Chiyu and committed to the site's repo at the
+ * scheduled time by the cron job. Medium has no working API for new accounts, so this prepares
+ * a Medium import link once the article is live instead.
+ */
+
+type Extra = { authInfo?: { clientId?: string; scopes?: string[] } }
+const json = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] })
+const fail = (message: string) => ({ isError: true, content: [{ type: "text" as const, text: message }] })
+
+function who(extra: Extra) {
+  const uid = extra.authInfo?.clientId
+  if (!uid) throw new Error("Not signed in")
+  return { uid, canWrite: !!extra.authInfo?.scopes?.includes("write") }
+}
+const readOnlyMsg = "This key is read-only. Create a key with write access in Chiyu Settings to do this."
+
+const MIN_LEAD_MS = 5 * 60 * 1000
+const MAX_LEAD_MS = 365 * 24 * 60 * 60 * 1000
+const slugRe = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+const toSlug = (title: string) =>
+  title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 100).replace(/-+$/, "")
+
+function checkTime(iso: string) {
+  const t = new Date(iso).getTime()
+  if (Number.isNaN(t)) return "scheduledFor must be an ISO date with a time zone, like 2026-12-10T09:00:00+08:00."
+  if (t < Date.now() + MIN_LEAD_MS) return "scheduledFor must be at least 5 minutes in the future."
+  if (t > Date.now() + MAX_LEAD_MS) return "scheduledFor is more than a year away."
+  return null
+}
+
+function problems(site: SiteId, a: { title: string; description: string; body: string; slug: string; category?: string }) {
+  if (!slugRe.test(a.slug)) return "slug must be lowercase letters, numbers and hyphens."
+  if (a.description.length > 160) return `description is ${a.description.length} characters. Keep it to 160 or less.`
+  if (/^#\s/m.test(a.body)) return "Do not put an H1 (# Title) in the body. The page already shows the title. Use ## for headings."
+  if (site === "fewmacslatr") {
+    if (!a.category || !(FEWMACSLATR_CATEGORIES as readonly string[]).includes(a.category)) {
+      return `Few Macs Latr needs a category: ${FEWMACSLATR_CATEGORIES.join(", ")}.`
+    }
+  }
+  return null
+}
+
+const publicArticle = (id: string, a: any) => ({
+  id,
+  site: a.site,
+  title: a.title,
+  slug: a.slug,
+  category: a.category || null,
+  status: a.status,
+  scheduledFor: a.scheduledFor,
+  publishedAt: a.publishedAt || null,
+  liveUrl: a.liveUrl || null,
+  commitUrl: a.commitUrl || null,
+  error: a.error || null,
+})
+
+async function loadOwn(uid: string, id: string) {
+  const ref = adminDb.collection("articles").doc(id)
+  const snap = await ref.get()
+  return snap.exists && snap.data()?.userId === uid ? { ref, data: snap.data()! } : null
+}
+
+export function registerArticleTools(server: McpServer) {
+  const readOnly = { readOnlyHint: true, openWorldHint: false }
+  const site = z.enum(SITE_IDS as [SiteId, ...SiteId[]])
+
+  server.registerTool(
+    "list_article_sites",
+    { title: "List article sites", description: "Sites Chiyu can publish articles to, and what each one needs.", inputSchema: {}, annotations: readOnly },
+    async () =>
+      json(
+        SITE_IDS.map((id) => ({
+          site: id,
+          name: SITES[id].name,
+          needs: id === "fewmacslatr" ? `category (${FEWMACSLATR_CATEGORIES.join(", ")}), keywords, excerpt, type (News or Explainer)` : "title, description, body",
+        }))
+      )
+  )
+
+  server.registerTool(
+    "schedule_article",
+    {
+      title: "Schedule an article",
+      description:
+        "Schedules an article for one of the sites. At the scheduled time Chiyu commits it to the site's repo and the site redeploys. Body is markdown-lite: ## and ### headings, lists, **bold**, [links](url). No H1 and no images yet.",
+      inputSchema: {
+        site,
+        title: z.string().min(5).max(120),
+        slug: z.string().max(100).optional().describe("Lowercase-with-hyphens. Defaults to the title. Put the primary keyword in it."),
+        description: z.string().min(20).max(160).describe("Meta description, 160 characters max."),
+        excerpt: z.string().max(300).optional(),
+        body: z.string().min(300).max(60000),
+        scheduledFor: z.string().describe("ISO date and time with time zone, at least 5 minutes from now."),
+        keywords: z.array(z.string()).max(10).default([]),
+        category: z.string().optional().describe("Few Macs Latr only."),
+        type: z.enum(["News", "Explainer"]).optional().describe("Few Macs Latr only."),
+        author: z.string().max(60).default("Art Gonzales"),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    },
+    async (args, extra) => {
+      try {
+        const { uid, canWrite } = who(extra as Extra)
+        if (!canWrite) return fail(readOnlyMsg)
+        const slug = args.slug || toSlug(args.title)
+        const err = checkTime(args.scheduledFor) || problems(args.site, { ...args, slug })
+        if (err) return fail(err)
+
+        const dupes = await adminDb.collection("articles").where("userId", "==", uid).where("slug", "==", slug).get()
+        if (dupes.docs.some((d) => d.data().site === args.site && ["scheduled", "publishing", "published"].includes(d.data().status))) {
+          return fail(`There is already an article with the slug "${slug}" for ${args.site}.`)
+        }
+
+        const now = new Date().toISOString()
+        const ref = await adminDb.collection("articles").add({
+          userId: uid,
+          site: args.site,
+          title: args.title,
+          slug,
+          description: args.description,
+          excerpt: args.excerpt || args.description,
+          body: args.body,
+          keywords: args.keywords,
+          category: args.category || null,
+          type: args.type || "Explainer",
+          author: args.author,
+          scheduledFor: new Date(args.scheduledFor).toISOString(),
+          status: "scheduled",
+          source: "mcp",
+          createdAt: now,
+          updatedAt: now,
+        })
+        return json({
+          success: true,
+          articleId: ref.id,
+          slug,
+          scheduledFor: new Date(args.scheduledFor).toISOString(),
+          note: "Goes out within about 5 minutes after that time. The site redeploys after the commit.",
+        })
+      } catch (e: any) {
+        return fail(e.message)
+      }
+    }
+  )
+
+  server.registerTool(
+    "list_articles",
+    {
+      title: "List scheduled articles",
+      description: "Lists articles scheduled through Chiyu, soonest first.",
+      inputSchema: { site: site.optional(), status: z.enum(["scheduled", "publishing", "published", "failed"]).optional() },
+      annotations: readOnly,
+    },
+    async (args, extra) => {
+      const { uid } = who(extra as Extra)
+      const snap = await adminDb.collection("articles").where("userId", "==", uid).get()
+      const list = snap.docs
+        .map((d) => publicArticle(d.id, d.data()))
+        .filter((a) => (!args.site || a.site === args.site) && (!args.status || a.status === args.status))
+        .sort((a, b) => a.scheduledFor.localeCompare(b.scheduledFor))
+      return json(list.slice(0, 50))
+    }
+  )
+
+  server.registerTool(
+    "get_article",
+    {
+      title: "Get an article",
+      description: "Returns one scheduled article. Once live, includes the Medium import steps.",
+      inputSchema: { articleId: z.string() },
+      annotations: readOnly,
+    },
+    async ({ articleId }, extra) => {
+      const { uid } = who(extra as Extra)
+      const found = await loadOwn(uid, articleId)
+      if (!found) return fail("Article not found")
+      const d = found.data
+      return json({
+        ...publicArticle(articleId, d),
+        description: d.description,
+        keywords: d.keywords,
+        body: d.body,
+        medium:
+          d.status === "published"
+            ? {
+                importUrl: d.liveUrl,
+                steps: [
+                  "On Medium, open the menu, then Stories, then Import a story.",
+                  "Paste the importUrl. Medium keeps a canonical link back to your site.",
+                  "Check the formatting, add tags, then schedule or publish.",
+                ],
+              }
+            : null,
+      })
+    }
+  )
+
+  server.registerTool(
+    "update_article",
+    {
+      title: "Edit a scheduled article",
+      description: "Changes an article that has not gone out yet.",
+      inputSchema: {
+        articleId: z.string(),
+        title: z.string().min(5).max(120).optional(),
+        description: z.string().min(20).max(160).optional(),
+        excerpt: z.string().max(300).optional(),
+        body: z.string().min(300).max(60000).optional(),
+        scheduledFor: z.string().optional(),
+        keywords: z.array(z.string()).max(10).optional(),
+        category: z.string().optional(),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ articleId, ...changes }, extra) => {
+      try {
+        const { uid, canWrite } = who(extra as Extra)
+        if (!canWrite) return fail(readOnlyMsg)
+        const found = await loadOwn(uid, articleId)
+        if (!found) return fail("Article not found")
+        if (found.data.status !== "scheduled" && found.data.status !== "failed") return fail(`Only scheduled or failed articles can be edited. This one is ${found.data.status}.`)
+
+        const next: any = { ...found.data, ...Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined)) }
+        const err = (changes.scheduledFor ? checkTime(changes.scheduledFor) : null) || problems(next.site, next)
+        if (err) return fail(err)
+
+        const update: any = { ...Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined)), updatedAt: new Date().toISOString() }
+        if (changes.scheduledFor) update.scheduledFor = new Date(changes.scheduledFor).toISOString()
+        // Editing a failed article puts it back in the queue
+        if (found.data.status === "failed") { update.status = "scheduled"; update.error = null }
+        await found.ref.update(update)
+        return json({ success: true })
+      } catch (e: any) {
+        return fail(e.message)
+      }
+    }
+  )
+
+  server.registerTool(
+    "delete_article",
+    {
+      title: "Delete a scheduled article",
+      description: "Deletes an article that has not gone out. Published articles stay on the site. Remove those in the site repo.",
+      inputSchema: { articleId: z.string() },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ articleId }, extra) => {
+      const { uid, canWrite } = who(extra as Extra)
+      if (!canWrite) return fail(readOnlyMsg)
+      const found = await loadOwn(uid, articleId)
+      if (!found) return fail("Article not found")
+      if (!["scheduled", "failed"].includes(found.data.status)) return fail(`Only scheduled or failed articles can be deleted. This one is ${found.data.status}.`)
+      await found.ref.delete()
+      return json({ success: true })
+    }
+  )
+}

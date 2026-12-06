@@ -4,6 +4,7 @@ import { FieldValue } from "firebase-admin/firestore"
 import { adminDb } from "@/lib/firebase-admin"
 import { syncWorkspaceAccounts } from "@/lib/account-sync"
 import { getAllArticles, getArticleBySlug } from "@/lib/blog"
+import { registerArticleTools } from "@/lib/mcp/article-tools"
 
 /**
  * Chiyu Social MCP tools.
@@ -119,6 +120,7 @@ function checkMedia(platforms: string[], mediaUrls: string[]) {
 }
 
 export function registerChiyuTools(server: McpServer) {
+  registerArticleTools(server)
   const workspaceId = z.string().optional().describe("Workspace ID. Leave out to use the active workspace.")
   const readOnly = { readOnlyHint: true, openWorldHint: false }
 

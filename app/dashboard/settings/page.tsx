@@ -21,6 +21,7 @@ import { doc, getDoc } from "firebase/firestore"
 import { firebaseDb } from "@/lib/firebase-client"
 import { platformName } from "@/lib/metrics"
 import { PasswordCard } from "@/components/dashboard/password-card"
+import { McpCard } from "@/components/dashboard/mcp-card"
 import { getActiveWorkspace, deleteWorkspace, updateWorkspaceSettings } from "@/lib/firebase/workspaces"
 import type { SocialAccounts } from "@/types/social"
 import type { WorkspaceSettings } from "@/types/workspace"
@@ -258,6 +259,8 @@ export default function SettingsPage() {
         {/* ── Account ── */}
         <TabsContent value="account" className="space-y-6">
           <PasswordCard />
+
+          <McpCard />
 
           <Card className="border-destructive/20 bg-destructive/5">
             <CardHeader>

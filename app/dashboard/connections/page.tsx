@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Info, CheckCircle, XCircle, AlertCircle } from "lucide-react"
 import { SocialConnect } from "@/components/dashboard/social-connect"
+import { WebsitesCard } from "@/components/dashboard/websites-card"
 import { useToast } from "@/components/ui/use-toast"
 type SocialAccount = {
   needsReconnect?: boolean
@@ -177,9 +178,9 @@ export default function ConnectionsPage() {
             <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-arrow-left h-5 w-5"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
           </button>
         )}
-        <h1 className="text-2xl font-bold tracking-tight">Social Connections</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Connections</h1>
       </div>
-      <p className="text-muted-foreground">Connect your social media accounts to schedule and publish content</p>
+      <p className="text-muted-foreground">Connect your social accounts and websites to schedule and publish content</p>
       <div className="grid gap-6">
         <Card>
           <CardHeader>
@@ -231,6 +232,8 @@ export default function ConnectionsPage() {
             )}
           </CardContent>
         </Card>
+
+        <WebsitesCard />
       </div>
     </div>
   )

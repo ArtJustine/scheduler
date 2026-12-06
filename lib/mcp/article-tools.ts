@@ -2,6 +2,8 @@ import { z } from "zod"
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { adminDb } from "@/lib/firebase-admin"
 import { SITES, SITE_IDS, FEWMACSLATR_CATEGORIES, type SiteId } from "@/lib/articles/sites"
+import { resolveWorkspace } from "@/lib/mcp/workspace"
+import { isSiteConnected, setSiteConnected } from "@/lib/articles/websites"
 
 /**
  * Article scheduling tools. Articles are saved in Chiyu and committed to the site's repo at the
@@ -71,17 +73,54 @@ export function registerArticleTools(server: McpServer) {
   const readOnly = { readOnlyHint: true, openWorldHint: false }
   const site = z.enum(SITE_IDS as [SiteId, ...SiteId[]])
 
+  const workspaceId = z.string().optional().describe("Workspace ID. Leave out to use the active workspace.")
+
   server.registerTool(
     "list_article_sites",
-    { title: "List article sites", description: "Sites Chiyu can publish articles to, and what each one needs.", inputSchema: {}, annotations: readOnly },
-    async () =>
-      json(
-        SITE_IDS.map((id) => ({
-          site: id,
-          name: SITES[id].name,
-          needs: id === "fewmacslatr" ? `category (${FEWMACSLATR_CATEGORIES.join(", ")}), keywords, excerpt, type (News or Explainer)` : "title, description, body",
-        }))
-      )
+    {
+      title: "List article sites",
+      description: "Sites Chiyu can publish articles to, whether each is connected in the workspace, and what each one needs.",
+      inputSchema: { workspaceId },
+      annotations: readOnly,
+    },
+    async (args, extra) => {
+      try {
+        const { uid } = who(extra as Extra)
+        const ws = await resolveWorkspace(uid, args.workspaceId)
+        return json({
+          workspaceId: ws.id,
+          sites: SITE_IDS.map((id) => ({
+            site: id,
+            name: SITES[id].name,
+            connected: isSiteConnected(ws, id),
+            needs: id === "fewmacslatr" ? `category (${FEWMACSLATR_CATEGORIES.join(", ")}), keywords, excerpt, type (News or Explainer)` : "title, description, body",
+          })),
+        })
+      } catch (e: any) {
+        return fail(e.message)
+      }
+    }
+  )
+
+  server.registerTool(
+    "connect_website",
+    {
+      title: "Connect or disconnect a website",
+      description: "Connects a site to a workspace so articles can be scheduled to it. Same as the Websites card on the Connections page. Disconnect is blocked while articles are still scheduled for the site.",
+      inputSchema: { site, workspaceId, connected: z.boolean() },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async (args, extra) => {
+      try {
+        const { uid, canWrite } = who(extra as Extra)
+        if (!canWrite) return fail(readOnlyMsg)
+        const ws = await resolveWorkspace(uid, args.workspaceId)
+        await setSiteConnected(ws.id, args.site, args.connected)
+        return json({ success: true, workspaceId: ws.id, site: args.site, connected: args.connected })
+      } catch (e: any) {
+        return fail(e.message)
+      }
+    }
   )
 
   server.registerTool(
@@ -92,6 +131,7 @@ export function registerArticleTools(server: McpServer) {
         "Schedules an article for one of the sites. At the scheduled time Chiyu commits it to the site's repo and the site redeploys. Body is markdown-lite: ## and ### headings, lists, **bold**, [links](url). No H1 and no images yet.",
       inputSchema: {
         site,
+        workspaceId,
         title: z.string().min(5).max(120),
         slug: z.string().max(100).optional().describe("Lowercase-with-hyphens. Defaults to the title. Put the primary keyword in it."),
         description: z.string().min(20).max(160).describe("Meta description, 160 characters max."),
@@ -113,6 +153,11 @@ export function registerArticleTools(server: McpServer) {
         const err = checkTime(args.scheduledFor) || problems(args.site, { ...args, slug })
         if (err) return fail(err)
 
+        const ws = await resolveWorkspace(uid, args.workspaceId)
+        if (!isSiteConnected(ws, args.site)) {
+          return fail(`${SITES[args.site].name} is not connected to this workspace. Connect it on the Connections page, or use connect_website.`)
+        }
+
         const dupes = await adminDb.collection("articles").where("userId", "==", uid).where("slug", "==", slug).get()
         if (dupes.docs.some((d) => d.data().site === args.site && ["scheduled", "publishing", "published"].includes(d.data().status))) {
           return fail(`There is already an article with the slug "${slug}" for ${args.site}.`)
@@ -121,6 +166,7 @@ export function registerArticleTools(server: McpServer) {
         const now = new Date().toISOString()
         const ref = await adminDb.collection("articles").add({
           userId: uid,
+          workspaceId: ws.id,
           site: args.site,
           title: args.title,
           slug,

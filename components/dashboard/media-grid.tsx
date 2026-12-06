@@ -184,7 +184,7 @@ export function MediaGrid({ items, onDelete, onDeleteMultiple }: MediaGridProps)
 
               {item.type === "video" ? (
                 <div className="flex h-full w-full items-center justify-center bg-slate-900">
-                  <video src={item.url} className="h-full w-full object-cover opacity-60" />
+                  <video src={item.url} preload="metadata" muted playsInline className="h-full w-full object-cover opacity-60" />
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="rounded-full bg-black/40 p-2 backdrop-blur-sm">
                       <svg className="h-6 w-6 text-white" fill="currentColor" viewBox="0 0 24 24">
@@ -197,6 +197,8 @@ export function MediaGrid({ items, onDelete, onDeleteMultiple }: MediaGridProps)
                 <img
                   src={item.url || "/placeholder.svg"}
                   alt={item.fileName}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover transition-all group-hover:scale-105"
                 />
               )}

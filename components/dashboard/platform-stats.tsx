@@ -116,7 +116,11 @@ export function PlatformStats({
             )}
           </div>
         </div>
-        {connected ? (
+        {connected && account?.syncStatus === "reconnect" ? (
+          <div className="bg-amber-500/15 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider">
+            Reconnect
+          </div>
+        ) : connected ? (
           <div className="flex items-center gap-1.5 bg-primary/10 text-primary px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider">
             <div className="h-1.5 w-1.5 rounded-full bg-primary" />
             Connected

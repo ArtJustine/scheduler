@@ -195,6 +195,7 @@ export default function CalendarPage() {
                 onMonthChange={setDate}
                 className="rounded-md border-0"
                 showOutsideDays={false}
+                classNames={{ caption: "hidden" }}
                 components={{
                   DayContent: CustomDayContent
                 }}

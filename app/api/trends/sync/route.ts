@@ -66,10 +66,18 @@ export async function GET(req: NextRequest) {
 
     for (const userData of userDataList) {
       const userId = userData.id
-      const niche = userData.niche || "General Content Creation"
-      const competitors = userData.trendCompetitors || []
+      // Settings saves these per workspace; older accounts have them on the user.
+      const workspace = userData.activeWorkspaceId
+        ? (await adminDb.collection("workspaces").doc(userData.activeWorkspaceId).get()).data()
+        : undefined
+      const settings = workspace?.memberIds?.includes(userId) ? workspace.settings : undefined
+      const savedNiche = settings?.niche || userData.niche
+      const competitors: string[] = settings?.trendCompetitors?.length
+        ? settings.trendCompetitors
+        : userData.trendCompetitors || []
+      const niche = savedNiche || "General Content Creation"
 
-      if (!userData.niche && competitors.length === 0) continue
+      if (!savedNiche && competitors.length === 0) continue
 
       // Generate trends using AI
       const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" })
@@ -128,6 +136,10 @@ export async function GET(req: NextRequest) {
       }, { merge: true })
 
       results.push({ userId, status: "success" })
+    }
+
+    if (userIdParam && results.length === 0) {
+      return NextResponse.json({ error: "Add your niche in Settings, under Trends Config, then try again." }, { status: 400 })
     }
 
     return NextResponse.json({ success: true, processed: results.length })

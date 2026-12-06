@@ -4,6 +4,7 @@ import { Suspense, use, useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { NoAccounts } from "@/components/dashboard/no-accounts"
 import { useAuth } from "@/lib/auth-provider"
 import { getSocialAccounts } from "@/lib/firebase/social-accounts"
 import { getScheduledPosts } from "@/lib/firebase/posts"
@@ -49,10 +50,11 @@ function PlatformView({ platform }: { platform: string }) {
 
   if (!account?.connected) {
     return (
-      <div className="text-center py-20 space-y-4">
-        <h1 className="text-2xl font-bold">{name} is not connected</h1>
-        <Button onClick={() => router.push("/dashboard/connections")}>Connect {name}</Button>
-      </div>
+      <NoAccounts
+        title={`${name} is not connected yet`}
+        message={`Connect ${name} to see your numbers and schedule posts there.`}
+        action={`Connect ${name}`}
+      />
     )
   }
 

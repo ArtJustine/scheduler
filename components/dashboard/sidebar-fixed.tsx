@@ -33,6 +33,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubItem,
   SidebarMenuSubButton,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import {
   Collapsible,
@@ -148,6 +149,12 @@ export function DashboardSidebar() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const { theme, resolvedTheme } = useTheme()
+  const { setOpenMobile } = useSidebar()
+
+  // Close the slide-out menu on phones after picking a page.
+  useEffect(() => {
+    setOpenMobile(false)
+  }, [pathname, searchParams, setOpenMobile])
   const [mounted, setMounted] = useState(false)
 
   // Determine current active path with query params for accurate highlighting

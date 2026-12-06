@@ -44,11 +44,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!loading) {
       // If user is not logged in and trying to access protected routes
       const isAuthRoute = pathname && (pathname.startsWith("/login") || pathname.startsWith("/signup"))
+      const isResetRoute = pathname === "/forgot-password"
       const isWaitlistRoute = pathname === "/waitlist" || pathname === "/thank-you"
       const isCmsRoute = pathname?.startsWith("/admin")
       const isPublicRoute =
         pathname === "/" ||
         isAuthRoute ||
+        isResetRoute ||
         isWaitlistRoute ||
         isCmsRoute ||
         pathname?.startsWith("/blog") ||

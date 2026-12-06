@@ -8,6 +8,10 @@ import {
   updateProfile,
   signInWithPopup,
   GoogleAuthProvider,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword,
+  sendPasswordResetEmail,
   type User,
 } from "firebase/auth"
 import { doc, setDoc, updateDoc, getDoc } from "firebase/firestore"
@@ -171,10 +175,11 @@ export const updateUserProfile = async (data: { displayName?: string; photoURL?:
     // Update user document in Firestore
     if (firebaseDb) {
       const userDocRef = doc(firebaseDb, "users", firebaseAuth.currentUser.uid)
-      await updateDoc(userDocRef, {
-        ...data,
-        updatedAt: new Date().toISOString(),
-      })
+      await setDoc(
+        userDocRef,
+        { ...data, updatedAt: new Date().toISOString() },
+        { merge: true }
+      )
     }
 
     return { success: true }
@@ -199,10 +204,7 @@ export const updateUserAvatar = async (file: File): Promise<string> => {
     // Update user document in Firestore
     if (firebaseDb) {
       const userDocRef = doc(firebaseDb, "users", firebaseAuth.currentUser.uid)
-      await updateDoc(userDocRef, {
-        photoURL,
-        updatedAt: new Date().toISOString(),
-      })
+      await setDoc(userDocRef, { photoURL, updatedAt: new Date().toISOString() }, { merge: true })
     }
 
     return photoURL
@@ -210,6 +212,18 @@ export const updateUserAvatar = async (file: File): Promise<string> => {
     console.error("Error updating avatar:", error)
     throw error
   }
+}
+
+export const changePassword = async (currentPassword: string, newPassword: string) => {
+  const user = firebaseAuth?.currentUser
+  if (!user?.email) throw new Error("User not authenticated")
+  await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, currentPassword))
+  await updatePassword(user, newPassword)
+}
+
+export const resetPassword = async (email: string) => {
+  if (!firebaseAuth) throw new Error("Authentication service is unavailable.")
+  await sendPasswordResetEmail(firebaseAuth, email)
 }
 
 export const getUserProfile = async () => {

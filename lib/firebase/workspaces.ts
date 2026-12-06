@@ -76,6 +76,13 @@ export async function getActiveWorkspace(userId: string): Promise<Workspace | nu
         return { id: workspaceDoc.id, ...workspaceDoc.data() } as Workspace
     }
 
+    // The saved workspace no longer exists, so fall back to another one.
+    const remaining = (await getUserWorkspaces(userId)).filter((w) => w.id !== workspaceId)
+    if (remaining.length > 0) {
+        await setDoc(userRef, { activeWorkspaceId: remaining[0].id }, { merge: true })
+        return remaining[0]
+    }
+
     return null
 }
 
@@ -84,7 +91,11 @@ export async function setActiveWorkspace(userId: string, workspaceId: string) {
     await setDoc(userRef, { activeWorkspaceId: workspaceId }, { merge: true })
 }
 
-export async function deleteWorkspace(workspaceId: string) {
+export async function deleteWorkspace(workspaceId: string, userId: string) {
+    // Remove this workspace's posts first, while membership can still be checked.
+    const posts = await getDocs(query(collection(firebaseDb!, "posts"), where("workspaceId", "==", workspaceId)))
+    await Promise.all(posts.docs.filter((p) => p.data().userId === userId).map((p) => deleteDoc(p.ref)))
+
     const workspaceRef = doc(firebaseDb!, "workspaces", workspaceId)
     await deleteDoc(workspaceRef)
 }

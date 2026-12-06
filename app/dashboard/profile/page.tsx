@@ -13,6 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useAuth } from "@/lib/auth-provider"
 import { updateUserProfile, updateUserAvatar } from "@/lib/firebase/auth"
 import { getScheduledPosts } from "@/lib/firebase/posts"
+import { PasswordCard } from "@/components/dashboard/password-card"
 import { Loader2, Upload } from "lucide-react"
 
 export default function ProfilePage() {
@@ -79,6 +80,11 @@ export default function ProfilePage() {
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
+    if (file && (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024)) {
+      toast({ variant: "destructive", title: "Pick another file", description: "Use an image smaller than 5 MB." })
+      e.target.value = ""
+      return
+    }
     if (file) {
       setAvatarFile(file)
 
@@ -145,12 +151,6 @@ export default function ProfilePage() {
             >
               Account
             </TabsTrigger>
-            <TabsTrigger
-              value="billing"
-              className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white text-muted-foreground hover:text-foreground transition-all duration-200"
-            >
-              Billing
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="profile" className="space-y-6">
@@ -188,58 +188,7 @@ export default function ProfilePage() {
           </TabsContent>
 
           <TabsContent value="account" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Password</CardTitle>
-                <CardDescription>Change your password</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="current-password">Current Password</Label>
-                  <Input id="current-password" type="password" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="new-password">New Password</Label>
-                  <Input id="new-password" type="password" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="confirm-password">Confirm New Password</Label>
-                  <Input id="confirm-password" type="password" />
-                </div>
-              </CardContent>
-              <CardFooter>
-                <Button>Change Password</Button>
-              </CardFooter>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="billing" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Subscription Plan</CardTitle>
-                <CardDescription>Manage your subscription and billing</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="rounded-lg border p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="font-medium">Free Plan</p>
-                      <p className="text-sm text-muted-foreground">Basic features with limited posts</p>
-                    </div>
-                    <Button variant="outline">Upgrade</Button>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <h3 className="font-medium">Plan Features</h3>
-                  <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
-                    <li>Up to 10 scheduled posts per month</li>
-                    <li>Basic analytics</li>
-                    <li>Single user account</li>
-                    <li>Manual posting only</li>
-                  </ul>
-                </div>
-              </CardContent>
-            </Card>
+            <PasswordCard />
           </TabsContent>
         </Tabs>
 
@@ -290,6 +239,9 @@ export default function ProfilePage() {
                 </div>
               ) : (
                 <div className="space-y-4">
+                  {stats.totalPosts === 0 && (
+                    <p className="text-sm text-muted-foreground">No posts yet. Your counts will update after your first one.</p>
+                  )}
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Total Posts</span>
                     <span className="font-medium">{stats.totalPosts}</span>

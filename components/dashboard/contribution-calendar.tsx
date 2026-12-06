@@ -137,7 +137,9 @@ export function ContributionCalendar() {
                         <div>
                             <CardTitle className="text-lg font-bold">Post Activity</CardTitle>
                             <CardDescription>
-                                {totalContributions} posts in {selectedYear === currentYear ? 'the last 12 months' : selectedYear}
+                                {totalContributions === 0 && !isLoading
+                                    ? "No posts yet. Your posting days will light up here."
+                                    : `${totalContributions} posts in ${selectedYear === currentYear ? "the last 12 months" : selectedYear}`}
                             </CardDescription>
                         </div>
                         <Select value={selectedYear.toString()} onValueChange={(v) => setSelectedYear(parseInt(v))}>

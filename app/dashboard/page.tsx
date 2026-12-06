@@ -20,6 +20,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useAuth } from "@/lib/auth-provider"
 import type { PostType } from "@/types/post"
 import type { SocialAccounts } from "@/types/social"
+import { NoAccounts } from "@/components/dashboard/no-accounts"
 import { ContributionCalendar } from "@/components/dashboard/contribution-calendar"
 
 export default function DashboardPage() {
@@ -173,21 +174,10 @@ function DashboardContent() {
                 </div>
               </CardContent>
             </Card>
-          ) : platformsToShow.length === 0 ? (
-            <Card className="border-dashed border-2 bg-muted/30">
-              <CardContent className="flex flex-col items-center justify-center py-20 text-center">
-                <div className="h-16 w-16 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-500 mb-6">
-                  <Info className="h-8 w-8" />
-                </div>
-                <h2 className="text-2xl font-bold mb-2">Connect a social account</h2>
-                <p className="text-muted-foreground max-w-sm mb-8">
-                  Your account overview will appear here once you connect your first social media platform to <strong>{activeWorkspace.name}</strong>.
-                </p>
-                <Button onClick={() => router.push("/dashboard/connections")}>
-                  Go to Connections
-                </Button>
-              </CardContent>
-            </Card>
+          ) : isLoading ? null : platformsToShow.length === 0 ? (
+            <NoAccounts
+              message={`Connect a social account to ${activeWorkspace.name} and your followers, posts and views will show up here.`}
+            />
           ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {platformsToShow.map((platformKey) => {
@@ -224,7 +214,7 @@ function DashboardContent() {
                 ) : upcoming.length > 0 ? (
                   <UpcomingPostsList posts={upcoming.slice(0, 5)} />
                 ) : (
-                  <div className="text-center py-6 text-muted-foreground">No upcoming posts. Create one now!</div>
+                  <div className="text-center py-6 text-muted-foreground">Nothing scheduled yet. Tap Create Post to plan your first one.</div>
                 )}
               </CardContent>
             </Card>
@@ -262,7 +252,7 @@ function DashboardContent() {
                       </button>
                     ))
                   ) : (
-                    <div className="text-center py-6 text-muted-foreground">No recent activity to display.</div>
+                    <div className="text-center py-6 text-muted-foreground">Nothing here yet. Published posts will show up here.</div>
                   )}
                 </div>
               </CardContent>

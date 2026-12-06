@@ -17,6 +17,10 @@ import { updateUserProfile } from "@/lib/firebase/auth"
 import { useTheme } from "next-themes"
 import { Sun, Moon, Laptop, ShieldCheck, Activity, RefreshCw, ExternalLink, Info, AlertCircle, Github } from "lucide-react"
 import { getSocialAccounts } from "@/lib/firebase/social-accounts"
+import { doc, getDoc } from "firebase/firestore"
+import { firebaseDb } from "@/lib/firebase-client"
+import { platformName } from "@/lib/metrics"
+import { PasswordCard } from "@/components/dashboard/password-card"
 import { getActiveWorkspace, deleteWorkspace, updateWorkspaceSettings } from "@/lib/firebase/workspaces"
 import type { SocialAccounts } from "@/types/social"
 import type { WorkspaceSettings } from "@/types/workspace"
@@ -43,6 +47,16 @@ export default function SettingsPage() {
   const [email, setEmail] = useState(user?.email || "")
   const [activeWorkspace, setActiveWorkspace] = useState<any>(null)
   const { theme, setTheme } = useTheme()
+  const [isAdmin, setIsAdmin] = useState(false)
+
+  useEffect(() => {
+    if (!user || !firebaseDb) return
+    setName(user.displayName || "")
+    setEmail(user.email || "")
+    getDoc(doc(firebaseDb, "admins", user.uid))
+      .then((snap) => setIsAdmin(snap.exists()))
+      .catch(() => setIsAdmin(false))
+  }, [user])
   const [socialAccounts, setSocialAccounts] = useState<SocialAccounts>({})
 
   // Workspace-scoped settings
@@ -141,10 +155,9 @@ export default function SettingsPage() {
     if (!activeWorkspace) return
     setIsDeleting(true)
     try {
-      await deleteWorkspace(activeWorkspace.id)
+      await deleteWorkspace(activeWorkspace.id, user!.uid)
       toast({ title: "Workspace deleted", description: "Your workspace has been permanently removed." })
-      router.push("/dashboard")
-      router.refresh()
+      window.location.href = "/dashboard"
     } catch (error) {
       toast({ variant: "destructive", title: "Delete failed", description: "There was a problem deleting your workspace." })
     } finally {
@@ -166,8 +179,8 @@ export default function SettingsPage() {
         </p>
       </div>
 
-      <Tabs defaultValue={defaultTab} className="space-y-6">
-        <TabsList className="bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-border/50">
+      <Tabs key={defaultTab} defaultValue={defaultTab} className="space-y-6">
+        <TabsList className="bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-border/50 h-auto flex-wrap justify-start">
           <TabsTrigger
             value="profile"
             className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white text-muted-foreground hover:text-foreground transition-all duration-200"
@@ -204,12 +217,14 @@ export default function SettingsPage() {
           >
             Trends Config
           </TabsTrigger>
+          {isAdmin && (
           <TabsTrigger
             value="scheduler"
             className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white text-muted-foreground hover:text-foreground transition-all duration-200"
           >
             Scheduler
           </TabsTrigger>
+          )}
         </TabsList>
 
         {/* ── Profile ── */}
@@ -242,29 +257,7 @@ export default function SettingsPage() {
 
         {/* ── Account ── */}
         <TabsContent value="account" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Password</CardTitle>
-              <CardDescription>Change your password</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="current-password">Current Password</Label>
-                <Input id="current-password" type="password" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="new-password">New Password</Label>
-                <Input id="new-password" type="password" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="confirm-password">Confirm New Password</Label>
-                <Input id="confirm-password" type="password" />
-              </div>
-            </CardContent>
-            <CardFooter>
-              <Button>Change Password</Button>
-            </CardFooter>
-          </Card>
+          <PasswordCard />
 
           <Card className="border-destructive/20 bg-destructive/5">
             <CardHeader>
@@ -279,7 +272,7 @@ export default function SettingsPage() {
                 <div className="space-y-1">
                   <p className="font-semibold text-foreground">Delete this workspace</p>
                   <p className="text-sm text-muted-foreground">
-                    All your posts, media, and connections in <strong>{activeWorkspace?.name || "this workspace"}</strong> will be permanently deleted.
+                    Your posts and account connections in <strong>{activeWorkspace?.name || "this workspace"}</strong> will be permanently deleted. Files in your library are kept.
                   </p>
                 </div>
                 <AlertDialog>
@@ -366,7 +359,7 @@ export default function SettingsPage() {
               <CardDescription>
                 Manage notifications for{" "}
                 <span className="font-semibold text-foreground">{activeWorkspace?.name || "this workspace"}</span>.
-                Each workspace has its own notification settings.
+                Your choices are saved, but Chiyu does not send these emails yet.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -428,56 +421,36 @@ export default function SettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-4">
-                  <div className="h-10 w-10 rounded-full bg-white flex items-center justify-center border border-black/5 overflow-hidden p-2 shadow-sm">
-                    <img src="/instagram.webp" alt="Instagram" className="w-full h-full object-contain" />
+              {!Object.values(socialAccounts).some((a) => a?.connected) && (
+                <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
+                  No accounts connected yet. Pick a platform below to get started.
+                </p>
+              )}
+              {["instagram", "tiktok", "youtube", "threads", "facebook", "linkedin", "pinterest", "bluesky"].map((key) => {
+                const account: any = socialAccounts[key as keyof SocialAccounts]
+                return (
+                  <div key={key} className="flex items-center justify-between gap-3">
+                    <div className="flex items-center space-x-4 min-w-0">
+                      <div className="h-10 w-10 shrink-0 rounded-full bg-white flex items-center justify-center border border-black/5 overflow-hidden p-2 shadow-sm">
+                        <img src={`/${key}.webp`} alt="" className="w-full h-full object-contain" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-medium">{platformName(key)}</p>
+                        <p className="text-sm text-muted-foreground truncate">
+                          {!account?.connected
+                            ? "Not connected"
+                            : account.syncStatus === "reconnect"
+                              ? "Reconnect needed"
+                              : `Connected as ${account.username}`}
+                        </p>
+                      </div>
+                    </div>
+                    <Button variant="outline" onClick={() => router.push("/dashboard/connections")}>
+                      {account?.connected ? "Manage" : "Connect"}
+                    </Button>
                   </div>
-                  <div>
-                    <p className="font-medium">Instagram</p>
-                    <p className="text-sm text-muted-foreground">
-                      {socialAccounts?.instagram
-                        ? `Connected as ${socialAccounts.instagram.username}`
-                        : "Not connected"}
-                    </p>
-                  </div>
-                </div>
-                <Button variant="outline" onClick={() => router.push("/dashboard/connections")}>
-                  {socialAccounts?.instagram ? "Manage" : "Connect"}
-                </Button>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-4">
-                  <div className="h-10 w-10 rounded-full bg-white flex items-center justify-center border border-black/5 overflow-hidden p-2 shadow-sm">
-                    <img src="/tiktok.webp" alt="TikTok" className="w-full h-full object-contain" />
-                  </div>
-                  <div>
-                    <p className="font-medium">TikTok</p>
-                    <p className="text-sm text-muted-foreground">
-                      {socialAccounts?.tiktok ? `Connected as ${socialAccounts.tiktok.username}` : "Not connected"}
-                    </p>
-                  </div>
-                </div>
-                <Button variant="outline" onClick={() => router.push("/dashboard/connections")}>
-                  {socialAccounts?.tiktok ? "Manage" : "Connect"}
-                </Button>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-4">
-                  <div className="h-10 w-10 rounded-full bg-white flex items-center justify-center border border-black/5 overflow-hidden p-2 shadow-sm">
-                    <img src="/youtube.webp" alt="YouTube" className="w-full h-full object-contain" />
-                  </div>
-                  <div>
-                    <p className="font-medium">YouTube</p>
-                    <p className="text-sm text-muted-foreground">
-                      {socialAccounts?.youtube ? `Connected as ${socialAccounts.youtube.username}` : "Not connected"}
-                    </p>
-                  </div>
-                </div>
-                <Button variant="outline" onClick={() => router.push("/dashboard/connections")}>
-                  {socialAccounts?.youtube ? "Manage" : "Connect"}
-                </Button>
-              </div>
+                )
+              })}
             </CardContent>
             <CardFooter>
               <p className="text-sm text-muted-foreground">

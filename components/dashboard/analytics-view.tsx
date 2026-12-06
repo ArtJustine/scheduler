@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { AIAnalyticsInsights } from "@/components/dashboard/ai-analytics-insights"
+import { NoAccounts } from "@/components/dashboard/no-accounts"
 import { useAuth } from "@/lib/auth-provider"
 import { getSocialAccounts, syncSocialAccounts } from "@/lib/firebase/social-accounts"
 import { getActiveWorkspace } from "@/lib/firebase/workspaces"
@@ -149,10 +150,10 @@ export function AnalyticsView({ showHeading = true }: { showHeading?: boolean })
       </div>
 
       {platforms.length === 0 ? (
-        <div className="text-center py-12 border rounded-lg bg-muted/10">
-          <h2 className="text-xl font-semibold mb-2">No connected account</h2>
-          <p className="text-muted-foreground">Connect a social media account to view analytics.</p>
-        </div>
+        <NoAccounts
+          title="No numbers to show yet"
+          message="You have not connected a social account. Connect one and your analytics will appear here."
+        />
       ) : (
         <>
           <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">

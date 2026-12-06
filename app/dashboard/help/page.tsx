@@ -1,276 +1,125 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+"use client"
+
+import type React from "react"
+import { useState } from "react"
+import Link from "next/link"
+import { addDoc, collection } from "firebase/firestore"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { HelpCircle, BookOpen, FileText, Video, MessageSquare } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { useToast } from "@/components/ui/use-toast"
+import { useAuth } from "@/lib/auth-provider"
+import { firebaseDb } from "@/lib/firebase-client"
+
+const STEPS = [
+  { title: "1. Connect an account", text: "Pick a platform and sign in to it.", href: "/dashboard/connections", action: "Open Connections" },
+  { title: "2. Create a post", text: "Write it, add media and choose a time.", href: "/dashboard/create", action: "Create a post" },
+  { title: "3. Check your calendar", text: "See what is coming up and make changes.", href: "/dashboard/calendar", action: "Open Calendar" },
+]
+
+const FAQ = [
+  { q: "How do I connect a social account?", a: "Open Connections in the menu and choose the platform. You will sign in on that platform and come back to Chiyu." },
+  { q: "Can I post to more than one platform at once?", a: "Yes. On the Create Post page, select each connected account you want to use." },
+  { q: "Can I edit a scheduled post?", a: "Yes. Open it from the Calendar any time before it publishes." },
+  { q: "How fresh are my numbers?", a: "They refresh when you open the dashboard, at most every 15 minutes. Use Refresh on the Analytics page to update right away." },
+  { q: "Why do I see a dash instead of a number?", a: "That platform does not share the number with Chiyu, or the last update did not work." },
+  { q: "What does Reconnect needed mean?", a: "The platform's sign-in for Chiyu expired. Open Connections and connect that account again." },
+]
 
 export default function HelpPage() {
+  const { user } = useAuth()
+  const { toast } = useToast()
+  const [subject, setSubject] = useState("")
+  const [message, setMessage] = useState("")
+  const [sending, setSending] = useState(false)
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!user || !firebaseDb) return
+    setSending(true)
+    try {
+      await addDoc(collection(firebaseDb, "help_requests"), {
+        userId: user.uid,
+        email: user.email,
+        subject: subject.trim(),
+        message: message.trim(),
+        status: "open",
+        createdAt: new Date().toISOString(),
+      })
+      setSubject("")
+      setMessage("")
+      toast({ title: "Message sent", description: "Thanks. We saved your request." })
+    } catch (error) {
+      console.error("Help request failed:", error)
+      toast({ variant: "destructive", title: "Not sent", description: "Please try again." })
+    } finally {
+      setSending(false)
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Help & Documentation</h1>
-        <p className="text-muted-foreground">Learn how to use Chiyu effectively</p>
+        <h1 className="text-2xl font-bold tracking-tight">Help</h1>
+        <p className="text-muted-foreground">Get set up in three steps</p>
       </div>
 
-      <Tabs defaultValue="guides" className="space-y-6">
-        <TabsList>
-          <TabsTrigger value="guides">Guides</TabsTrigger>
-          <TabsTrigger value="faq">FAQ</TabsTrigger>
-          <TabsTrigger value="tutorials">Video Tutorials</TabsTrigger>
-          <TabsTrigger value="support">Support</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="guides" className="space-y-6">
-          <div className="grid gap-6 md:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <BookOpen className="h-5 w-5" />
-                  Getting Started
-                </CardTitle>
-                <CardDescription>Learn the basics of Chiyu</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <h3 className="font-medium">1. Create your first post</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Learn how to create and schedule your first social media post across platforms.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <h3 className="font-medium">2. Connect your accounts</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Connect your social media accounts to enable direct posting and analytics.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <h3 className="font-medium">3. Understand the dashboard</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Navigate through the dashboard to access all features and functionalities.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <FileText className="h-5 w-5" />
-                  Platform-Specific Guides
-                </CardTitle>
-                <CardDescription>Optimize content for each platform</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <img src="/instagram.webp" alt="" className="h-5 w-5 object-contain" />
-                    <h3 className="font-medium">Instagram Best Practices</h3>
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    Learn about optimal image sizes, hashtag strategies, and posting times.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <img src="/tiktok.webp" alt="" className="h-5 w-5 object-contain" />
-                    <h3 className="font-medium">TikTok Content Strategy</h3>
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    Understand TikTok's algorithm and create engaging short-form videos.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <img src="/youtube.webp" alt="" className="h-5 w-5 object-contain" />
-                    <h3 className="font-medium">YouTube Optimization</h3>
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    Optimize your YouTube videos for better discoverability and engagement.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          <Card>
+      <div className="grid gap-4 md:grid-cols-3">
+        {STEPS.map((s) => (
+          <Card key={s.title}>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <HelpCircle className="h-5 w-5" />
-                Advanced Features
-              </CardTitle>
-              <CardDescription>Get the most out of Chiyu</CardDescription>
+              <CardTitle className="text-base">{s.title}</CardTitle>
+              <CardDescription>{s.text}</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <h3 className="font-medium">Analytics & Reporting</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Learn how to interpret analytics data and generate custom reports for your content performance.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <h3 className="font-medium">Content Calendar</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Use the calendar view to plan your content strategy and maintain a consistent posting schedule.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <h3 className="font-medium">Bulk Scheduling</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Save time by scheduling multiple posts at once across different platforms.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <h3 className="font-medium">Team Collaboration</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Invite team members and collaborate on content creation and scheduling.
-                  </p>
-                </div>
-              </div>
+              <Button asChild variant="outline" size="sm">
+                <Link href={s.href}>{s.action}</Link>
+              </Button>
             </CardContent>
           </Card>
-        </TabsContent>
+        ))}
+      </div>
 
-        <TabsContent value="faq" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Frequently Asked Questions</CardTitle>
-              <CardDescription>Find answers to common questions</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Accordion type="single" collapsible className="w-full">
-                <AccordionItem value="item-1">
-                  <AccordionTrigger>How do I connect my social media accounts?</AccordionTrigger>
-                  <AccordionContent>
-                    <p className="text-sm text-muted-foreground">
-                      Go to Settings &gt; Social Connections and click on the "Connect" button next to each platform.
-                      You'll be redirected to authenticate with each platform and grant necessary permissions.
-                    </p>
-                  </AccordionContent>
-                </AccordionItem>
-                <AccordionItem value="item-2">
-                  <AccordionTrigger>Can I schedule the same post across multiple platforms?</AccordionTrigger>
-                  <AccordionContent>
-                    <p className="text-sm text-muted-foreground">
-                      Yes! When creating a post, you can select multiple platforms and customize the content for each
-                      one before scheduling. This allows you to optimize your message for each platform while saving
-                      time.
-                    </p>
-                  </AccordionContent>
-                </AccordionItem>
-                <AccordionItem value="item-3">
-                  <AccordionTrigger>How far in advance can I schedule posts?</AccordionTrigger>
-                  <AccordionContent>
-                    <p className="text-sm text-muted-foreground">
-                      You can schedule posts up to 6 months in advance on our standard plan. Enterprise users can
-                      schedule posts up to 1 year in advance.
-                    </p>
-                  </AccordionContent>
-                </AccordionItem>
-                <AccordionItem value="item-4">
-                  <AccordionTrigger>Can I edit a post after it's scheduled?</AccordionTrigger>
-                  <AccordionContent>
-                    <p className="text-sm text-muted-foreground">
-                      Yes, you can edit any scheduled post before it's published. Simply go to the Calendar or Scheduled
-                      tab, find your post, and click Edit. You can modify all aspects of the post including content,
-                      media, and scheduled time.
-                    </p>
-                  </AccordionContent>
-                </AccordionItem>
-                <AccordionItem value="item-5">
-                  <AccordionTrigger>How accurate are the analytics?</AccordionTrigger>
-                  <AccordionContent>
-                    <p className="text-sm text-muted-foreground">
-                      Our analytics data is pulled directly from each platform's API and is updated every 24 hours. The
-                      accuracy depends on what each platform provides through their API. For the most detailed
-                      analytics, we recommend connecting your accounts.
-                    </p>
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
-            </CardContent>
-          </Card>
-        </TabsContent>
+      <Card>
+        <CardHeader>
+          <CardTitle>Common questions</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Accordion type="single" collapsible className="w-full">
+            {FAQ.map((f, i) => (
+              <AccordionItem key={f.q} value={`q${i}`}>
+                <AccordionTrigger>{f.q}</AccordionTrigger>
+                <AccordionContent className="text-sm text-muted-foreground">{f.a}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </CardContent>
+      </Card>
 
-        <TabsContent value="tutorials" className="space-y-6">
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Video className="h-5 w-5" />
-                  Getting Started Tutorial
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="aspect-video bg-muted rounded-md flex items-center justify-center">
-                  <Video className="h-10 w-10 text-muted-foreground" />
-                </div>
-                <p className="mt-4 text-sm text-muted-foreground">
-                  A complete walkthrough of Chiyu's core features and how to get started.
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Video className="h-5 w-5" />
-                  Content Calendar Tutorial
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="aspect-video bg-muted rounded-md flex items-center justify-center">
-                  <Video className="h-10 w-10 text-muted-foreground" />
-                </div>
-                <p className="mt-4 text-sm text-muted-foreground">
-                  Learn how to effectively use the content calendar for planning your social media strategy.
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Video className="h-5 w-5" />
-                  Analytics Deep Dive
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="aspect-video bg-muted rounded-md flex items-center justify-center">
-                  <Video className="h-10 w-10 text-muted-foreground" />
-                </div>
-                <p className="mt-4 text-sm text-muted-foreground">
-                  Understand how to interpret analytics data and use insights to improve your content strategy.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="support" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <MessageSquare className="h-5 w-5" />
-                Contact Support
-              </CardTitle>
-              <CardDescription>Get help from our support team</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-sm text-muted-foreground">
-                Our support team is available Monday through Friday, 9am-5pm EST. We typically respond within 24 hours.
-              </p>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <h3 className="font-medium">Email Support</h3>
-                  <p className="text-sm text-muted-foreground">support@chiyu.com</p>
-                </div>
-                <div className="space-y-2">
-                  <h3 className="font-medium">Live Chat</h3>
-                  <p className="text-sm text-muted-foreground">Available during business hours</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+      <Card>
+        <form onSubmit={submit}>
+          <CardHeader>
+            <CardTitle>Contact support</CardTitle>
+            <CardDescription>Tell us what is not working</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="subject">Subject</Label>
+              <Input id="subject" required maxLength={120} value={subject} onChange={(e) => setSubject(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="message">Message</Label>
+              <Textarea id="message" required rows={5} maxLength={4000} value={message} onChange={(e) => setMessage(e.target.value)} />
+            </div>
+            <Button type="submit" disabled={sending}>
+              {sending ? "Sending..." : "Send message"}
+            </Button>
+          </CardContent>
+        </form>
+      </Card>
     </div>
   )
 }

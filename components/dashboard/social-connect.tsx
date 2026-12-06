@@ -135,7 +135,7 @@ export function SocialConnect({ connectedAccounts = [], onConnect, onDisconnect 
     },
     {
       name: "Instagram",
-      description: "Connect your Instagram Business account to schedule posts and stories",
+      description: "Connect your Instagram Business account to schedule posts and Reels",
       disabled: false,
     },
     {
@@ -161,11 +161,6 @@ export function SocialConnect({ connectedAccounts = [], onConnect, onDisconnect 
     {
       name: "LinkedIn",
       description: "Connect your LinkedIn profile to schedule and publish posts",
-      disabled: false,
-    },
-    {
-      name: "X",
-      description: "Connect your X account to schedule and publish posts",
       disabled: false,
     },
     {

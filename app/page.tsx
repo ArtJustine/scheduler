@@ -50,12 +50,6 @@ export default function Home() {
             </div>
           </FloatingIcon>
 
-          <FloatingIcon initialPos={{ top: "16%", left: "26%" }} className="animate-float-medium animate-bounce-subtle-faster">
-            <div className="w-20 h-20 bg-white rounded-full shadow-[0_20px_50px_rgba(0,0,0,0.1)] flex items-center justify-center border border-gray-100 group hover:scale-110 transition-transform duration-500">
-              <img src="/x.webp" alt="X" className="w-10 h-10 object-contain" />
-            </div>
-          </FloatingIcon>
-
           <FloatingIcon initialPos={{ top: "12%", right: "12%" }} className="animate-float-fast animate-bounce-subtle-delay-3">
             <div className="w-28 h-28 bg-white rounded-full shadow-[0_20px_50px_rgba(0,0,0,0.1)] flex items-center justify-center border border-gray-100 group hover:scale-110 transition-transform duration-500">
               <img src="/youtube.webp" alt="YouTube" className="w-18 h-18 object-contain" />
@@ -116,11 +110,6 @@ export default function Home() {
               <img src="/tiktok.webp" alt="TikTok" className="w-12 h-12 object-contain" />
             </div>
           </FloatingIcon>
-          <FloatingIcon initialPos={{ top: "80%", left: "70%" }} className="animate-float-slow animate-bounce-subtle-delay-2">
-            <div className="bg-white p-2 rounded-full shadow-lg border border-gray-100 flex items-center justify-center w-16 h-16">
-              <img src="/x.webp" alt="X" className="w-8 h-8 object-contain" />
-            </div>
-          </FloatingIcon>
         </div>
 
         <div className="container relative z-10 px-6 pt-24 md:pt-32 pb-12">
@@ -136,9 +125,9 @@ export default function Home() {
             </p>
 
             <div className="flex justify-center pt-4 md:pt-6 animate-in fade-in slide-in-from-bottom-10 duration-1000 delay-300">
-              <Link href="/waitlist">
+              <Link href="/signup">
                 <Button size="lg" className="rounded-full bg-primary text-primary-foreground text-sm md:text-base px-8 h-12 font-bold tracking-tight transition-all hover:scale-105 active:scale-95 border-0">
-                  Try Chiyu for free
+                  Join the free beta
                 </Button>
               </Link>
             </div>
@@ -267,9 +256,9 @@ export default function Home() {
             </div>
 
             <div className="pt-8">
-              <Link href="/waitlist">
+              <Link href="/signup">
                 <Button size="lg" className="rounded-full bg-primary text-primary-foreground text-sm md:text-base px-8 h-12 font-bold tracking-tight transition-all hover:scale-105 active:scale-95 border-0">
-                  Join the Waitlist
+                  Join the free beta
                 </Button>
               </Link>
             </div>
@@ -368,7 +357,7 @@ export default function Home() {
               <div className="py-6 space-y-2">
                 <h3 className="text-left font-semibold text-lg">Which social media platforms are supported?</h3>
                 <p className="text-muted-foreground">
-                  Chiyu currently supports official direct publishing to Instagram (Posts, Reels), YouTube (Videos, Shorts), and TikTok. We use official API integrations to ensure your account security and data accuracy. Support for LinkedIn and X (Twitter) is currently in closed beta.
+                  Chiyu publishes directly to Instagram (posts and Reels), YouTube (videos and Shorts), TikTok, Threads, Facebook, LinkedIn, Pinterest and Bluesky. Each platform only offers what it really supports. For example, TikTok takes video only and Instagram needs an image or video. X is not supported yet.
                 </p>
               </div>
               <div className="py-6 space-y-2">
@@ -380,7 +369,7 @@ export default function Home() {
               <div className="py-6 space-y-2">
                 <h3 className="text-left font-semibold text-lg">Is my account data secure?</h3>
                 <p className="text-muted-foreground">
-                  Security is our baseline. We never ask for your main social media passwords. Most connections use OAuth, so you authorize Chiyu through the official platforms (Instagram, Google, TikTok). Bluesky uses an app password you can create just for Chiyu. You can revoke access at any time from the platform settings.
+                  Security is our baseline. We never ask for your main social media passwords. Most connections use OAuth, so you authorize Chiyu through the official platforms (Instagram, Google, TikTok, LinkedIn and more). Bluesky uses an app password you can create just for Chiyu. You can revoke access at any time from the platform settings.
                 </p>
               </div>
               <div className="py-6 space-y-2">
@@ -390,9 +379,9 @@ export default function Home() {
                 </p>
               </div>
               <div className="py-6 space-y-2">
-                <h3 className="text-left font-semibold text-lg">Why a waitlist?</h3>
+                <h3 className="text-left font-semibold text-lg">Is it free? Why a beta?</h3>
                 <p className="text-muted-foreground">
-                  To ensure a "limitless" experience for everyone, we are scaling our server infrastructure gradually as we integrate more platforms. Joining the waitlist guarantees you a spot in the next onboarding wave and locks in early-access benefits.
+                  Chiyu is in free beta while I test it with real creators. You can sign up now. If something breaks or is missing, message me on Threads at @letscodewithart and I will fix it.
                 </p>
               </div>
             </div>
@@ -408,12 +397,12 @@ export default function Home() {
               Ready to take the engine for a spin?
             </h2>
             <p className="text-xl text-muted-foreground">
-              Stop fighting the algorithm and start mastering your distribution. Join the next wave of Chiyu early adopters.
+              Stop fighting the algorithm and start mastering your distribution. Chiyu is in free beta. Sign up, connect an account, and tell me what breaks.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/waitlist">
+              <Link href="/signup">
                 <Button size="lg" className="rounded-full bg-primary text-primary-foreground text-sm md:text-base px-8 h-12 font-bold tracking-tight transition-all hover:scale-105 active:scale-95 border-0">
-                  Get Started for Free
+                  Join the free beta
                 </Button>
               </Link>
             </div>

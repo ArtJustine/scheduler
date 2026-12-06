@@ -95,8 +95,8 @@ export function SiteHeader() {
                                         <Link href="/features" className="text-lg font-medium hover:text-primary transition-colors">Features</Link>
                                         <Link href="/blog" className="text-lg font-medium hover:text-primary transition-colors">Blog</Link>
                                         <hr className="border-border" />
-                                        <Link href="/waitlist" className="w-full">
-                                            <Button className="w-full bg-primary text-white rounded-full py-4 h-auto font-bold transition-all hover:scale-105 active:scale-95 border-0">Waitlist</Button>
+                                        <Link href="/signup" className="w-full">
+                                            <Button className="w-full bg-primary text-white rounded-full py-4 h-auto font-bold transition-all hover:scale-105 active:scale-95 border-0">Join beta</Button>
                                         </Link>
                                     </div>
                                 </SheetContent>
@@ -260,8 +260,8 @@ export function SiteHeader() {
                                                     <Link href="/login" className="w-full">
                                                         <Button variant="outline" className="w-full h-14 text-lg rounded-2xl border-border/50 bg-background/50">Login</Button>
                                                     </Link>
-                                                    <Link href="/waitlist" className="w-full">
-                                                        <Button className="w-full bg-primary text-primary-foreground h-12 text-lg rounded-full font-bold shadow-xl shadow-primary/20 transition-all hover:scale-105 active:scale-95 border-0">Waitlist</Button>
+                                                    <Link href="/signup" className="w-full">
+                                                        <Button className="w-full bg-primary text-primary-foreground h-12 text-lg rounded-full font-bold shadow-xl shadow-primary/20 transition-all hover:scale-105 active:scale-95 border-0">Join beta</Button>
                                                     </Link>
                                                 </div>
                                             )}

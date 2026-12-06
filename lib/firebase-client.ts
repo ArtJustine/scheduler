@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from "firebase/app"
 import { getAuth } from "firebase/auth"
-import { initializeFirestore, enableIndexedDbPersistence } from "firebase/firestore"
+import { initializeFirestore } from "firebase/firestore"
 import { getStorage } from "firebase/storage"
 import { config } from "./config"
 
@@ -40,18 +40,6 @@ if (typeof window !== "undefined") {
       // This prevents the "Unsupported field value: undefined" error globally
       firebaseDb = initializeFirestore(firebaseApp!, { ignoreUndefinedProperties: true })
       firebaseStorage = getStorage(firebaseApp)
-
-      if (firebaseDb) {
-        enableIndexedDbPersistence(firebaseDb).catch((err) => {
-          if (err.code === "failed-precondition") {
-            console.warn("Firestore persistence failed: Multiple tabs open")
-          } else if (err.code === "unimplemented") {
-            console.warn("Firestore persistence is not available in this browser")
-          } else {
-            console.error("Firestore persistence error:", err)
-          }
-        })
-      }
     }
   } catch (err) {
     console.error("Firebase initialization failed:", err)

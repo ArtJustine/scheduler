@@ -1,7 +1,7 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { Calendar, Zap, ThumbsUp, Instagram, Youtube, Video, ArrowRight, Star, Globe, Clock, Layers, ShieldCheck, Mail, CheckCircle2, Edit3, BarChart3, Facebook, Twitter, Linkedin, Users, Rocket, Smartphone, Link as LucideLink } from "lucide-react"
+import { Calendar, Zap, ThumbsUp, Instagram, Youtube, Video, ArrowRight, Star, Globe, Clock, Layers, ShieldCheck, Mail, CheckCircle2, Edit3, BarChart3, Facebook, Twitter, Linkedin, Users, Rocket, Smartphone, LayoutDashboard, Link as LucideLink } from "lucide-react"
 import Link from "next/link"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
@@ -506,7 +506,7 @@ export default function FeaturesPage() {
                         {/* Dashboard Preview */}
                         <div className="rounded-xl overflow-hidden bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 p-6 flex flex-col space-y-6 shadow-md dark:shadow-none">
                             <div className="aspect-video bg-gradient-to-br from-purple-600/20 to-blue-600/20 rounded-lg flex items-center justify-center">
-                                <Calendar className="h-16 w-16 text-purple-400" />
+                                <LayoutDashboard className="h-16 w-16 text-purple-400" />
                             </div>
                             <div className="space-y-2">
                                 <h4 className="text-xl font-bold text-slate-900 dark:text-white">Universal Dashboard</h4>
@@ -550,9 +550,7 @@ export default function FeaturesPage() {
                         {/* Analytics Preview */}
                         <div className="rounded-xl overflow-hidden bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 p-6 flex flex-col space-y-6 shadow-md dark:shadow-none">
                             <div className="aspect-video bg-gradient-to-br from-green-600/20 to-emerald-600/20 rounded-lg flex items-center justify-center">
-                                <div className="h-16 w-16 border-2 border-green-600 dark:border-green-400/50 rounded-lg flex items-center justify-center">
-                                    <div className="h-8 w-8 border-t-2 border-green-600 dark:border-green-400 rounded-full animate-spin" />
-                                </div>
+                                <BarChart3 className="h-16 w-16 text-green-600 dark:text-green-400" />
                             </div>
                             <div className="space-y-2">
                                 <h4 className="text-xl font-bold text-slate-900 dark:text-white">Core Insights</h4>

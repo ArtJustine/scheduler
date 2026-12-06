@@ -3,10 +3,9 @@ export const dynamic = "force-dynamic"
 
 import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
-import { Calendar, Zap, ThumbsUp, Instagram, Youtube, Video, ArrowRight, Star, CheckCircle2, QrCode, Globe, Clock, Layers, ShieldCheck, Mail, Edit3, BarChart3, Facebook, Twitter, Linkedin, Play } from "lucide-react"
+import { Calendar, Zap, ThumbsUp, Instagram, Youtube, Video, ArrowRight, Star, CheckCircle2, QrCode, Globe, Clock, Layers, ShieldCheck, Mail, Edit3, BarChart3, Facebook, Twitter, Linkedin, Play, LayoutDashboard } from "lucide-react"
 import Link from "next/link"
 import { ModeToggle } from "@/components/mode-toggle"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
@@ -289,7 +288,7 @@ export default function Home() {
             {/* Dashboard Preview */}
             <div className="rounded-xl overflow-hidden bg-white/5 border border-white/10 p-6 flex flex-col space-y-6">
               <div className="aspect-video bg-gradient-to-br from-purple-600/20 to-blue-600/20 rounded-lg flex items-center justify-center">
-                <Calendar className="h-16 w-16 text-purple-400" />
+                <LayoutDashboard className="h-16 w-16 text-purple-400" />
               </div>
               <div className="space-y-2">
                 <h4 className="text-xl font-bold text-white">Universal Dashboard</h4>
@@ -333,9 +332,7 @@ export default function Home() {
             {/* Analytics Preview */}
             <div className="rounded-xl overflow-hidden bg-white/5 border border-white/10 p-6 flex flex-col space-y-6">
               <div className="aspect-video bg-gradient-to-br from-green-600/20 to-emerald-600/20 rounded-lg flex items-center justify-center">
-                <div className="h-16 w-16 border-2 border-green-400/50 rounded-lg flex items-center justify-center">
-                  <div className="h-8 w-8 border-t-2 border-green-400 rounded-full animate-spin" />
-                </div>
+                <BarChart3 className="h-16 w-16 text-green-400" />
               </div>
               <div className="space-y-2">
                 <h4 className="text-xl font-bold text-white">Pro Insights</h4>
@@ -367,38 +364,38 @@ export default function Home() {
               <p className="text-muted-foreground">Everything you need to know about Chiyu.</p>
             </div>
 
-            <Accordion type="single" collapsible className="w-full">
-              <AccordionItem value="item-1" className="border-border/50">
-                <AccordionTrigger className="text-left font-semibold text-lg hover:no-underline">Which social media platforms are supported?</AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
+            <div className="w-full divide-y divide-border/50">
+              <div className="py-6 space-y-2">
+                <h3 className="text-left font-semibold text-lg">Which social media platforms are supported?</h3>
+                <p className="text-muted-foreground">
                   Chiyu currently supports official direct publishing to Instagram (Posts, Reels), YouTube (Videos, Shorts), and TikTok. We use official API integrations to ensure your account security and data accuracy. Support for LinkedIn and X (Twitter) is currently in closed beta.
-                </AccordionContent>
-              </AccordionItem>
-              <AccordionItem value="item-2" className="border-border/50">
-                <AccordionTrigger className="text-left font-semibold text-lg hover:no-underline">How does the AI content generator work?</AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
+                </p>
+              </div>
+              <div className="py-6 space-y-2">
+                <h3 className="text-left font-semibold text-lg">How does the AI content generator work?</h3>
+                <p className="text-muted-foreground">
                   Our content engine uses large language models specifically trained on high-performance social media data. It doesn't just "write text"; it analyzes your niche, recommends top-performing hashtags, and generates captions designed to stop the scroll, all while maintaining your unique brand voice.
-                </AccordionContent>
-              </AccordionItem>
-              <AccordionItem value="item-3" className="border-border/50">
-                <AccordionTrigger className="text-left font-semibold text-lg hover:no-underline">Is my account data secure?</AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
+                </p>
+              </div>
+              <div className="py-6 space-y-2">
+                <h3 className="text-left font-semibold text-lg">Is my account data secure?</h3>
+                <p className="text-muted-foreground">
                   Security is our baseline. We never ask for your main social media passwords. Most connections use OAuth, so you authorize Chiyu through the official platforms (Instagram, Google, TikTok). Bluesky uses an app password you can create just for Chiyu. You can revoke access at any time from the platform settings.
-                </AccordionContent>
-              </AccordionItem>
-              <AccordionItem value="item-4" className="border-border/50">
-                <AccordionTrigger className="text-left font-semibold text-lg hover:no-underline">Can I manage a team with Chiyu?</AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
+                </p>
+              </div>
+              <div className="py-6 space-y-2">
+                <h3 className="text-left font-semibold text-lg">Can I manage a team with Chiyu?</h3>
+                <p className="text-muted-foreground">
                   Yes, Chiyu Pro (launching soon) includes team workspaces, approval workflows, and role-based access control. Early bird users will have the opportunity to beta-test team features before the public release.
-                </AccordionContent>
-              </AccordionItem>
-              <AccordionItem value="item-5" className="border-border/50">
-                <AccordionTrigger className="text-left font-semibold text-lg hover:no-underline">Why a waitlist?</AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
+                </p>
+              </div>
+              <div className="py-6 space-y-2">
+                <h3 className="text-left font-semibold text-lg">Why a waitlist?</h3>
+                <p className="text-muted-foreground">
                   To ensure a "limitless" experience for everyone, we are scaling our server infrastructure gradually as we integrate more platforms. Joining the waitlist guarantees you a spot in the next onboarding wave and locks in early-access benefits.
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>

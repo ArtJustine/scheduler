@@ -24,7 +24,7 @@ export default function FeaturesPage() {
                             of <span className="text-primary italic">Distribution.</span>
                         </h1>
                         <p className="text-base md:text-xl text-slate-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed font-medium animate-in fade-in slide-in-from-bottom-8 duration-700 delay-100">
-                            We&apos;ve engineered the world&apos;s most precise social media distribution engine. Master your presence across 12+ platforms from a single, high-performance command center.
+                            We&apos;ve engineered the world&apos;s most precise social media distribution engine. Master your presence across all your major platforms from a single, high-performance command center.
                         </p>
                         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2 animate-in fade-in slide-in-from-bottom-10 duration-700 delay-200">
                             <Link href="/waitlist">

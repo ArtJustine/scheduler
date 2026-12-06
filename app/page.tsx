@@ -51,7 +51,7 @@ export default function Home() {
             </div>
           </FloatingIcon>
 
-          <FloatingIcon initialPos={{ top: "8%", left: "48%" }} className="animate-float-medium animate-bounce-subtle-faster">
+          <FloatingIcon initialPos={{ top: "16%", left: "26%" }} className="animate-float-medium animate-bounce-subtle-faster">
             <div className="w-20 h-20 bg-white rounded-full shadow-[0_20px_50px_rgba(0,0,0,0.1)] flex items-center justify-center border border-gray-100 group hover:scale-110 transition-transform duration-500">
               <img src="/x.webp" alt="X" className="w-10 h-10 object-contain" />
             </div>
@@ -87,7 +87,7 @@ export default function Home() {
             </div>
           </FloatingIcon>
 
-          <FloatingIcon initialPos={{ bottom: "18%", left: "49%" }} className="animate-float animate-bounce-subtle-delay-6">
+          <FloatingIcon initialPos={{ bottom: "5%", left: "35%" }} className="animate-float animate-bounce-subtle-delay-6">
             <div className="w-24 h-24 bg-white rounded-full shadow-[0_20px_50px_rgba(0,0,0,0.1)] flex items-center justify-center border border-gray-100 group hover:scale-105 transition-transform duration-500">
               <img src="/bluesky.webp" alt="Bluesky" className="w-12 h-12 object-contain" />
             </div>
@@ -133,7 +133,7 @@ export default function Home() {
             </h1>
 
             <p className="text-base md:text-xl lg:text-2xl text-slate-500 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed font-medium animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-200">
-              The ultimate social media scheduler and manager tool for teams and creators. Powerful social media posting tools to plan, schedule, and auto-publish content across 12+ platforms.
+              The ultimate social media scheduler and manager tool for teams and creators. Powerful social media posting tools to plan, schedule, and auto-publish content across all your major platforms.
             </p>
 
             <div className="flex justify-center pt-4 md:pt-6 animate-in fade-in slide-in-from-bottom-10 duration-1000 delay-300">
@@ -383,7 +383,7 @@ export default function Home() {
               <AccordionItem value="item-3" className="border-border/50">
                 <AccordionTrigger className="text-left font-semibold text-lg hover:no-underline">Is my account data secure?</AccordionTrigger>
                 <AccordionContent className="text-muted-foreground">
-                  Security is our baseline. We never store your social media passwords. All platform connections are handled through OAuth2, meaning you authorize Chiyu via the official apps (Instagram, Google, TikTok). You can revoke access at any time directly from the platform settings.
+                  Security is our baseline. We never ask for your main social media passwords. Most connections use OAuth, so you authorize Chiyu through the official platforms (Instagram, Google, TikTok). Bluesky uses an app password you can create just for Chiyu. You can revoke access at any time from the platform settings.
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="item-4" className="border-border/50">

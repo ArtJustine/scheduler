@@ -4,7 +4,7 @@ service firebase.storage {
   match /b/{bucket}/o {
     // Each user can only touch their own folders
     match /{folder}/{uid}/{allPaths=**} {
-      allow read, write: if folder in ['media', 'thumbnails', 'avatars']
+      allow read, write: if folder in ['media', 'thumbnails', 'avatars', 'posts']
                          && request.auth != null && request.auth.uid == uid;
     }
   }

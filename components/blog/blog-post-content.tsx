@@ -101,6 +101,7 @@ export function BlogPostContent({ post }: BlogPostContentProps) {
                                 <span className="flex items-center text-sm font-medium">
                                     <Calendar className="h-4 w-4 mr-2 text-primary" />
                                     {new Date(post.publishedAt).toLocaleDateString("en-US", {
+                                        timeZone: "UTC",
                                         year: "numeric",
                                         month: "long",
                                         day: "numeric",

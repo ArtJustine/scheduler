@@ -1,114 +1,67 @@
-"use client"
+import type { Metadata } from "next"
+import BlogPostPageClient from "@/components/blog/blog-post-page-client"
+import { getPublishedPostBySlug } from "@/lib/blog-server"
+import { buildBlogJsonLd, postImage, postUrl } from "@/lib/blog-seo"
 
-import { useState, useEffect } from "react"
-import { useParams } from "next/navigation"
-import { SiteHeader } from "@/components/site-header"
-import { SiteFooter } from "@/components/site-footer"
-import { BlogPostContent } from "@/components/blog/blog-post-content"
-import type { BlogPost } from "@/types/blog"
-import { Loader2 } from "lucide-react"
+// Re-check Firestore at most every 5 minutes so CMS edits show up in the page HTML
+export const revalidate = 300
 
-export default function BlogPostPage() {
-    const params = useParams()
-    const slug = params.slug as string
-    const [post, setPost] = useState<BlogPost | null>(null)
-    const [isLoading, setIsLoading] = useState(true)
-    const [error, setError] = useState(false)
+type Props = { params: Promise<{ slug: string }> }
 
-    useEffect(() => {
-        if (slug) {
-            fetchPost()
-        }
-    }, [slug])
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const post = await getPublishedPostBySlug(slug)
 
-    const fetchPost = async () => {
-        try {
-            setIsLoading(true)
-            const { firebaseDb } = await import("@/lib/firebase-client")
-            const { collection, query, where, getDocs, limit } = await import("firebase/firestore")
+  // If the server fetch fails, fall back to the site defaults. The client page still loads the post.
+  if (!post) return {}
 
-            if (firebaseDb) {
-                const q = query(
-                    collection(firebaseDb, "blog_posts"),
-                    where("slug", "==", slug.toLowerCase()),
-                    where("status", "==", "published"),
-                    limit(1)
-                )
-                const querySnapshot = await getDocs(q)
+  const url = postUrl(post)
+  const image = postImage(post)
+  const title = post.seo?.ogTitle || post.title
+  const description = post.metaDescription || post.excerpt
 
-                if (!querySnapshot.empty) {
-                    const docSnap = querySnapshot.docs[0]
-                    const data = docSnap.data()
-                    setPost({
-                        id: docSnap.id,
-                        ...data,
-                        publishedAt: data.publishedAt?.toDate?.() || data.publishedAt,
-                        createdAt: data.createdAt?.toDate?.() || data.createdAt,
-                        updatedAt: data.updatedAt?.toDate?.() || data.updatedAt,
-                    } as BlogPost)
-                } else {
-                    // Try without lowercase just in case
-                    const q2 = query(
-                        collection(firebaseDb, "blog_posts"),
-                        where("slug", "==", slug),
-                        where("status", "==", "published"),
-                        limit(1)
-                    )
-                    const snap2 = await getDocs(q2)
-                    if (!snap2.empty) {
-                        const docSnap = snap2.docs[0]
-                        const data = docSnap.data()
-                        setPost({
-                            id: docSnap.id,
-                            ...data,
-                            publishedAt: data.publishedAt?.toDate?.() || data.publishedAt,
-                            createdAt: data.createdAt?.toDate?.() || data.createdAt,
-                            updatedAt: data.updatedAt?.toDate?.() || data.updatedAt,
-                        } as BlogPost)
-                    } else {
-                        setError(true)
-                    }
-                }
-            }
-        } catch (err) {
-            console.error("Error fetching post:", err)
-            setError(true)
-        } finally {
-            setIsLoading(false)
-        }
-    }
+  return {
+    title,
+    description,
+    keywords: post.seo?.keywords?.length ? post.seo.keywords : undefined,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      url,
+      siteName: "Chiyu",
+      title,
+      description: post.seo?.ogDescription || description,
+      images: image ? [{ url: image }] : undefined,
+      publishedTime: post.publishedAt ? new Date(post.publishedAt).toISOString() : undefined,
+      modifiedTime: post.updatedAt ? new Date(post.updatedAt).toISOString() : undefined,
+      authors: post.author?.name ? [post.author.name] : undefined,
+      tags: post.tags?.length ? post.tags : undefined,
+    },
+    twitter: {
+      card: image ? "summary_large_image" : "summary",
+      title,
+      description: post.seo?.ogDescription || description,
+      images: image ? [image] : undefined,
+    },
+  }
+}
 
-    if (isLoading) {
-        return (
-            <div className="flex flex-col min-h-screen bg-background">
-                <SiteHeader />
-                <div className="flex-1 flex items-center justify-center">
-                    <Loader2 className="h-12 w-12 text-primary animate-spin" />
-                </div>
-                <SiteFooter />
-            </div>
-        )
-    }
+export default async function BlogPostPage({ params }: Props) {
+  const { slug } = await params
+  const post = await getPublishedPostBySlug(slug)
 
-    if (error || !post) {
-        return (
-            <div className="flex flex-col min-h-screen bg-background text-center py-40">
-                <SiteHeader />
-                <h1 className="text-4xl font-bold mb-4">Post Not Found</h1>
-                <p className="text-muted-foreground mb-8">The article you're looking for doesn't exist or has been moved.</p>
-                <a href="/blog" className="text-primary hover:underline font-bold">Back to Blog</a>
-                <SiteFooter />
-            </div>
-        )
-    }
-
-    return (
-        <div className="flex flex-col min-h-screen bg-background">
-            <SiteHeader />
-            <main className="flex-1">
-                <BlogPostContent post={post} />
-            </main>
-            <SiteFooter />
-        </div>
-    )
+  return (
+    <>
+      {post && (
+        <script
+          type="application/ld+json"
+          // "<" is escaped so post text can never close the script tag
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(buildBlogJsonLd(post)).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
+      <BlogPostPageClient slug={slug} initialPost={post} />
+    </>
+  )
 }

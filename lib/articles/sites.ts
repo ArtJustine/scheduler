@@ -4,7 +4,7 @@
  * Add a site here only after checking how its article file is shaped.
  */
 
-export type SiteId = "artgonzales-dev" | "fewmacslatr"
+export type SiteId = "artgonzales-dev" | "fewmacslatr" | "fyxx"
 
 export type SiteConfig = {
   id: SiteId
@@ -44,6 +44,20 @@ export const SITES: Record<SiteId, SiteConfig> = {
     baseUrl: "https://fewmacslatr.com",
     articlePath: ({ slug, category }) => `/${category}/${slug}`,
   },
+  fyxx: {
+    id: "fyxx",
+    name: "Fyxx",
+    repo: "ArtJustine/revit",
+    branch: "main",
+    file: "content/posts.ts",
+    anchor: "export const POSTS: Post[] = [",
+    baseUrl: "https://fyxx.app",
+    articlePath: ({ slug }) => `/blog/${slug}`,
+  },
 }
+
+// Fyxx loads images through next/image, which only allows this host
+export const FYXX_IMAGE_HOST = "images.unsplash.com"
+export const FYXX_DEFAULT_IMAGE = "https://images.unsplash.com/photo-1613839397604-65fffe7fc3d4?auto=format&fit=crop&w=1600&q=80"
 
 export const SITE_IDS = Object.keys(SITES) as SiteId[]

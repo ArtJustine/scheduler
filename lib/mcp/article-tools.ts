@@ -1,7 +1,7 @@
 import { z } from "zod"
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { adminDb } from "@/lib/firebase-admin"
-import { SITES, SITE_IDS, FEWMACSLATR_CATEGORIES, type SiteId } from "@/lib/articles/sites"
+import { SITES, SITE_IDS, FEWMACSLATR_CATEGORIES, FYXX_IMAGE_HOST, FYXX_DEFAULT_IMAGE, type SiteId } from "@/lib/articles/sites"
 import { resolveWorkspace } from "@/lib/mcp/workspace"
 import { isSiteConnected, setSiteConnected } from "@/lib/articles/websites"
 
@@ -37,13 +37,21 @@ function checkTime(iso: string) {
   return null
 }
 
-function problems(site: SiteId, a: { title: string; description: string; body: string; slug: string; category?: string }) {
+function problems(site: SiteId, a: { title: string; description: string; body: string; slug: string; category?: string; image?: string }) {
   if (!slugRe.test(a.slug)) return "slug must be lowercase letters, numbers and hyphens."
   if (a.description.length > 160) return `description is ${a.description.length} characters. Keep it to 160 or less.`
   if (/^#\s/m.test(a.body)) return "Do not put an H1 (# Title) in the body. The page already shows the title. Use ## for headings."
   if (site === "fewmacslatr") {
     if (!a.category || !(FEWMACSLATR_CATEGORIES as readonly string[]).includes(a.category)) {
       return `Few Macs Latr needs a category: ${FEWMACSLATR_CATEGORIES.join(", ")}.`
+    }
+  }
+  if (site === "fyxx" && a.image) {
+    try {
+      const u = new URL(a.image)
+      if (u.protocol !== "https:" || u.hostname !== FYXX_IMAGE_HOST) throw new Error()
+    } catch {
+      return `Fyxx only shows images from ${FYXX_IMAGE_HOST}. Use an Unsplash image link, or leave image out for the default.`
     }
   }
   return null
@@ -93,7 +101,7 @@ export function registerArticleTools(server: McpServer) {
             site: id,
             name: SITES[id].name,
             connected: isSiteConnected(ws, id),
-            needs: id === "fewmacslatr" ? `category (${FEWMACSLATR_CATEGORIES.join(", ")}), keywords, excerpt, type (News or Explainer)` : "title, description, body",
+            needs: id === "fewmacslatr" ? `category (${FEWMACSLATR_CATEGORIES.join(", ")}), keywords, excerpt, type (News or Explainer)` : id === "fyxx" ? `title, description, body. Optional: category (free text), image (an images.unsplash.com link)` : "title, description, body",
           })),
         })
       } catch (e: any) {
@@ -139,7 +147,8 @@ export function registerArticleTools(server: McpServer) {
         body: z.string().min(300).max(60000),
         scheduledFor: z.string().describe("ISO date and time with time zone, at least 5 minutes from now."),
         keywords: z.array(z.string()).max(10).default([]),
-        category: z.string().optional().describe("Few Macs Latr only."),
+        category: z.string().optional().describe("Few Macs Latr needs one of its fixed categories. Fyxx takes free text, like Home Improvement."),
+        image: z.string().url().optional().describe("Fyxx only. An images.unsplash.com link. Leave out for the default."),
         type: z.enum(["News", "Explainer"]).optional().describe("Few Macs Latr only."),
         author: z.string().max(60).default("Art Gonzales"),
       },
@@ -175,6 +184,7 @@ export function registerArticleTools(server: McpServer) {
           body: args.body,
           keywords: args.keywords,
           category: args.category || null,
+          image: args.site === "fyxx" ? args.image || FYXX_DEFAULT_IMAGE : null,
           type: args.type || "Explainer",
           author: args.author,
           scheduledFor: new Date(args.scheduledFor).toISOString(),

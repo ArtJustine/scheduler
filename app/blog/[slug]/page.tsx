@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import BlogPostPageClient from "@/components/blog/blog-post-page-client"
 import { getPublishedPostBySlug } from "@/lib/blog-server"
-import { buildBlogJsonLd, postImage, postUrl } from "@/lib/blog-seo"
+import { buildBlogJsonLd, postImage, postUrl, toValidDate } from "@/lib/blog-seo"
 
 // Re-check Firestore at most every 5 minutes so CMS edits show up in the page HTML
 export const revalidate = 300
@@ -32,8 +32,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description: post.seo?.ogDescription || description,
       images: image ? [{ url: image }] : undefined,
-      publishedTime: post.publishedAt ? new Date(post.publishedAt).toISOString() : undefined,
-      modifiedTime: post.updatedAt ? new Date(post.updatedAt).toISOString() : undefined,
+      publishedTime: toValidDate(post.publishedAt)?.toISOString(),
+      modifiedTime: toValidDate(post.updatedAt)?.toISOString(),
       authors: post.author?.name ? [post.author.name] : undefined,
       tags: post.tags?.length ? post.tags : undefined,
     },

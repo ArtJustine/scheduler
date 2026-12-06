@@ -2,6 +2,13 @@ import type { BlogPost } from "@/types/blog"
 
 export const SITE_URL = "https://chiyusocial.com"
 
+// Returns a valid Date or undefined, so a bad or missing timestamp never throws
+export function toValidDate(value: unknown): Date | undefined {
+  if (!value) return undefined
+  const d = new Date(value as string | number | Date)
+  return Number.isNaN(d.getTime()) ? undefined : d
+}
+
 export function postUrl(post: Pick<BlogPost, "slug" | "seo">): string {
   return post.seo?.canonicalUrl || `${SITE_URL}/blog/${post.slug}`
 }
@@ -75,8 +82,10 @@ export function buildBlogJsonLd(post: BlogPost) {
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
   }
   if (image) article.image = image
-  if (post.publishedAt) article.datePublished = new Date(post.publishedAt).toISOString()
-  if (post.updatedAt) article.dateModified = new Date(post.updatedAt).toISOString()
+  const published = toValidDate(post.publishedAt)
+  const modified = toValidDate(post.updatedAt)
+  if (published) article.datePublished = published.toISOString()
+  if (modified) article.dateModified = modified.toISOString()
   if (post.seo?.keywords?.length) article.keywords = post.seo.keywords.join(", ")
 
   const graph: Record<string, unknown>[] = [article]

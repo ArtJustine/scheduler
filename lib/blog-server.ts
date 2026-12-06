@@ -20,12 +20,23 @@ function withTimeout<T>(promise: Promise<T>, fallback: T): Promise<T> {
   })
 }
 
-// Firestore Timestamps and other non-plain values are turned into ISO strings so the
-// post can be passed to a client component. Dates are read back with new Date(...).
-function serialize(id: string, data: Record<string, any>): BlogPost {
+// Firestore Timestamps become ISO strings so the post can be passed to a client component.
+// JSON.stringify calls toJSON() on a Timestamp before the replacer sees it, so the original
+// value is read from this[key] and the {seconds, nanoseconds} shape is handled as a fallback.
+// Dates are read back with new Date(...).
+export function serializePost(id: string, data: Record<string, any>): BlogPost {
   const plain = JSON.parse(
-    JSON.stringify(data, (_key, value) => {
-      if (value && typeof value.toDate === "function") return value.toDate().toISOString()
+    JSON.stringify(data, function (this: any, key: string, value: any) {
+      const raw = this?.[key]
+      if (raw && typeof raw.toDate === "function") return raw.toDate().toISOString()
+      if (
+        value &&
+        typeof value === "object" &&
+        typeof value.seconds === "number" &&
+        typeof value.nanoseconds === "number"
+      ) {
+        return new Date(value.seconds * 1000 + Math.floor(value.nanoseconds / 1e6)).toISOString()
+      }
       return value
     })
   )
@@ -55,7 +66,7 @@ async function fetchPostBySlug(slug: string): Promise<BlogPost | null> {
     )
     if (!snap.empty) {
       const docSnap = snap.docs[0]
-      return serialize(docSnap.id, docSnap.data())
+      return serializePost(docSnap.id, docSnap.data())
     }
   }
   return null
@@ -73,7 +84,7 @@ export async function getPublishedPosts(): Promise<BlogPost[]> {
       const snap = await getDocs(
         query(collection(db, "blog_posts"), where("status", "==", "published"))
       )
-      return snap.docs.map((d) => serialize(d.id, d.data()))
+      return snap.docs.map((d) => serializePost(d.id, d.data()))
     })(),
     [] as BlogPost[]
   )

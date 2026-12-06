@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next"
 import { getPublishedPosts } from "@/lib/blog-server"
+import { toValidDate } from "@/lib/blog-seo"
 
 // Rebuilt at most once an hour
 export const revalidate = 3600
@@ -16,10 +17,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const postPages: MetadataRoute.Sitemap = posts
     .filter((post) => post.slug)
     .map((post) => {
-      const modified = post.updatedAt || post.publishedAt
       return {
         url: `https://chiyusocial.com/blog/${post.slug}`,
-        lastModified: modified ? new Date(modified) : undefined,
+        lastModified: toValidDate(post.updatedAt) || toValidDate(post.publishedAt),
       }
     })
 

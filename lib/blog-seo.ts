@@ -1,26 +1,16 @@
-import type { BlogPost } from "@/types/blog"
+import type { BlogArticle } from "@/content/blog/types"
 
 export const SITE_URL = "https://chiyusocial.com"
 
-// Returns a valid Date or undefined, so a bad or missing timestamp never throws
-export function toValidDate(value: unknown): Date | undefined {
-  if (!value) return undefined
-  const d = new Date(value as string | number | Date)
-  return Number.isNaN(d.getTime()) ? undefined : d
+export function articleUrl(article: Pick<BlogArticle, "slug">): string {
+  return `${SITE_URL}/blog/${article.slug}`
 }
 
-export function postUrl(post: Pick<BlogPost, "slug" | "seo">): string {
-  return post.seo?.canonicalUrl || `${SITE_URL}/blog/${post.slug}`
-}
-
-function absolute(url?: string | null): string | undefined {
-  if (!url) return undefined
-  if (/^https?:\/\//i.test(url)) return url
-  return `${SITE_URL}${url.startsWith("/") ? "" : "/"}${url}`
-}
-
-export function postImage(post: Pick<BlogPost, "featuredImage" | "seo">): string | undefined {
-  return absolute(post.seo?.ogImage || post.featuredImage)
+export function articleImage(article: Pick<BlogArticle, "image">): string | undefined {
+  const src = article.image?.src
+  if (!src) return undefined
+  if (/^https?:\/\//i.test(src)) return src
+  return `${SITE_URL}${src.startsWith("/") ? "" : "/"}${src}`
 }
 
 function stripMarkdown(text: string): string {
@@ -64,15 +54,15 @@ export function extractFaq(content: string): { question: string; answer: string 
   return items.filter((i) => i.question && i.answer)
 }
 
-export function buildBlogJsonLd(post: BlogPost) {
-  const url = postUrl(post)
-  const image = postImage(post)
+export function buildBlogJsonLd(article: BlogArticle) {
+  const url = articleUrl(article)
+  const image = articleImage(article)
 
-  const article: Record<string, unknown> = {
+  const node: Record<string, unknown> = {
     "@type": "Article",
-    headline: post.title,
-    description: post.metaDescription,
-    author: { "@type": "Person", name: post.author?.name || "Chiyu" },
+    headline: article.title,
+    description: article.description,
+    author: { "@type": "Person", name: article.author },
     publisher: {
       "@type": "Organization",
       name: "Chiyu",
@@ -80,17 +70,15 @@ export function buildBlogJsonLd(post: BlogPost) {
       logo: { "@type": "ImageObject", url: `${SITE_URL}/logo-light.png` },
     },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    datePublished: article.datePublished,
+    dateModified: article.dateModified || article.datePublished,
   }
-  if (image) article.image = image
-  const published = toValidDate(post.publishedAt)
-  const modified = toValidDate(post.updatedAt)
-  if (published) article.datePublished = published.toISOString()
-  if (modified) article.dateModified = modified.toISOString()
-  if (post.seo?.keywords?.length) article.keywords = post.seo.keywords.join(", ")
+  if (image) node.image = image
+  if (article.keywords?.length) node.keywords = article.keywords.join(", ")
 
-  const graph: Record<string, unknown>[] = [article]
+  const graph: Record<string, unknown>[] = [node]
 
-  const faq = extractFaq(post.content || "")
+  const faq = extractFaq(article.body)
   if (faq.length >= 2) {
     graph.push({
       "@type": "FAQPage",

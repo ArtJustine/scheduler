@@ -260,6 +260,40 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Connect to Claude (MCP) */}
+      <section className="w-full py-20 md:py-28 bg-secondary/5 border-t border-border/50">
+        <div className="container px-6">
+          <div className="max-w-3xl mx-auto text-center space-y-4">
+            <h2 className="text-3xl md:text-5xl font-bold font-heading">Connect Chiyu to Claude</h2>
+            <p className="text-muted-foreground text-lg">
+              Plug Chiyu into Claude with MCP, then just tell Claude what to post. Ask it to schedule a post, check how your accounts are doing, or line up a blog article, all from a chat.
+            </p>
+          </div>
+          <div className="max-w-3xl mx-auto mt-10 grid gap-4 md:grid-cols-3 text-left">
+            <div className="rounded-2xl border border-border bg-background p-6">
+              <div className="text-sm font-semibold text-primary mb-2">1</div>
+              <p className="font-semibold mb-1">Make a key</p>
+              <p className="text-sm text-muted-foreground">In Chiyu, go to Settings, then Account, and create a Claude connection key.</p>
+            </div>
+            <div className="rounded-2xl border border-border bg-background p-6">
+              <div className="text-sm font-semibold text-primary mb-2">2</div>
+              <p className="font-semibold mb-1">Add it to Claude</p>
+              <p className="text-sm text-muted-foreground">Add a custom connector in Claude with the Chiyu URL and your key in the Authorization header.</p>
+            </div>
+            <div className="rounded-2xl border border-border bg-background p-6">
+              <div className="text-sm font-semibold text-primary mb-2">3</div>
+              <p className="font-semibold mb-1">Ask Claude</p>
+              <p className="text-sm text-muted-foreground">Try "Schedule this for 9am on Instagram and LinkedIn" or "How did my posts do this week?"</p>
+            </div>
+          </div>
+          <div className="text-center mt-10">
+            <Button asChild size="lg" className="rounded-full px-8">
+              <Link href="/signup">Get started free <ArrowRight className="ml-2 h-4 w-4" /></Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
       {/* Features Gallery */}
       <section id="features" className="w-full py-24 bg-gradient-to-b from-black to-gray-950">
         <div className="container px-6">

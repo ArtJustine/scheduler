@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "No stats provided" }, { status: 400 })
     }
 
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" })
+    const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" })
 
     const prompt = `
       You are an expert social media data analyst. 
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
       
       ${JSON.stringify(stats, null, 2)}
       
-      Provide 3 actionable, highly helpful insights to the content creator. 
+      Provide 3 actionable insights to the content creator. Use only the numbers given. Never invent trends, growth rates or engagement figures. 
       Each insight should include:
       1. A catchy title
       2. The observation (what the data shows)

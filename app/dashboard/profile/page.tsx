@@ -12,7 +12,7 @@ import { useToast } from "@/components/ui/use-toast"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useAuth } from "@/lib/auth-provider"
 import { updateUserProfile, updateUserAvatar } from "@/lib/firebase/auth"
-import { getUserStats } from "@/lib/firebase/stats"
+import { getScheduledPosts } from "@/lib/firebase/posts"
 import { Loader2, Upload } from "lucide-react"
 
 export default function ProfilePage() {
@@ -33,8 +33,12 @@ export default function ProfilePage() {
   useEffect(() => {
     const loadStats = async () => {
       try {
-        const userStats = await getUserStats()
-        setStats(userStats)
+        const posts = await getScheduledPosts(user?.uid)
+        setStats({
+          totalPosts: posts.length,
+          scheduledPosts: posts.filter((p) => p.status === "scheduled").length,
+          publishedPosts: posts.filter((p) => p.status === "published").length,
+        })
       } catch (error) {
         console.error("Error loading user stats:", error)
       } finally {
@@ -42,8 +46,8 @@ export default function ProfilePage() {
       }
     }
 
-    loadStats()
-  }, [])
+    if (user) loadStats()
+  }, [user])
 
   useEffect(() => {
     if (user) {

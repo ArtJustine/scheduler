@@ -43,7 +43,7 @@ export function UpcomingPostsList({ posts = [] }: UpcomingPostsListProps) {
         >
           <Calendar className="mt-0.5 h-5 w-5 text-muted-foreground" />
           <div className="flex-1 space-y-1">
-            <p className="font-medium leading-none">{post.content?.substring(0, 50) || "Untitled Post"}...</p>
+            <p className="font-medium leading-none">{(post.title || post.content || post.description || "Untitled post").substring(0, 50)}</p>
             <p className="text-xs text-muted-foreground">
               {post.scheduledFor
                 ? `Scheduled for ${formatDistanceToNow(new Date(post.scheduledFor), { addSuffix: true })}`

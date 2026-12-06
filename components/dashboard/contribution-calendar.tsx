@@ -135,9 +135,9 @@ export function ContributionCalendar() {
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
                         <div>
-                            <CardTitle className="text-lg font-bold">Engagement Heatmap</CardTitle>
+                            <CardTitle className="text-lg font-bold">Post Activity</CardTitle>
                             <CardDescription>
-                                {totalContributions} platform interactions in {selectedYear === currentYear ? 'the last 12 months' : selectedYear}
+                                {totalContributions} posts in {selectedYear === currentYear ? 'the last 12 months' : selectedYear}
                             </CardDescription>
                         </div>
                         <Select value={selectedYear.toString()} onValueChange={(v) => setSelectedYear(parseInt(v))}>
@@ -206,7 +206,7 @@ export function ContributionCalendar() {
                                                             />
                                                         </TooltipTrigger>
                                                         <TooltipContent side="top" className="text-[10px] py-1 px-2 border-primary/20 bg-card">
-                                                            <span className="font-medium">{day.count} interactions</span> on {new Date(day.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                                                            <span className="font-medium">{day.count} posts</span> on {new Date(day.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                                                         </TooltipContent>
                                                     </Tooltip>
                                                 ))}
@@ -220,10 +220,7 @@ export function ContributionCalendar() {
 
                     {/* Footer */}
                     <div className="flex items-center justify-between mt-4 text-[10px] text-muted-foreground">
-                        <div className="hover:text-primary transition-colors cursor-pointer flex items-center gap-1">
-                            <span className="w-1 h-1 rounded-full bg-primary animate-pulse" />
-                            How we calculate your reach
-                        </div>
+                        <div>Based on your Chiyu post dates</div>
                         <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-900/40 px-3 py-1.5 rounded-full border border-border/30">
                             <span className="opacity-60">Quiet</span>
                             <div className="flex gap-[3px]">

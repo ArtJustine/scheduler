@@ -32,7 +32,6 @@ import {
   createCaptionTemplate as firebaseCreateCaption,
   deleteCaptionTemplate as firebaseDeleteCaption
 } from "@/lib/firebase/captions"
-import { getUserStats as firebaseGetAnalytics } from "@/lib/firebase/stats"
 
 // User functions
 export const getCurrentUser = async () => {
@@ -194,10 +193,6 @@ export const deleteCaption = async (id: string) => {
   return await firebaseDeleteCaption(id)
 }
 
-// Analytics functions
-export const getAnalytics = async (timeframe: string = "month") => {
-  return await firebaseGetAnalytics(timeframe)
-}
 
 // Scheduled posts functions
 export const getScheduledPosts = async (userId?: string) => {

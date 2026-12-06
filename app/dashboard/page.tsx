@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic'
 
 import { useEffect, useState } from "react"
 import { AnalyticsView } from "@/components/dashboard/analytics-view"
+import { postHasPlatform, recentActivity, upcomingPosts, platformName } from "@/lib/metrics"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
@@ -99,14 +100,10 @@ function DashboardContent() {
     return () => window.removeEventListener('social-accounts-updated', handleRefresh)
   }, [user])
 
-  const getPostCount = (platform: string) => {
-    if (!posts || !Array.isArray(posts)) return 0
-    return posts.filter((p) => {
-      const pPlatform = p?.platform?.toLowerCase()
-      const pPlatforms = p?.platforms?.map((plat: string) => plat.toLowerCase()) || []
-      return pPlatform === platform.toLowerCase() || pPlatforms.includes(platform.toLowerCase())
-    }).length
-  }
+  const upcoming = upcomingPosts(posts)
+  const activity = recentActivity(posts).slice(0, 5)
+
+  const getPostCount = (platform: string) => upcoming.filter((p) => postHasPlatform(p, platform)).length
 
   const getConnectedPlatformsList = () => {
     return Object.keys(socialAccounts).filter(
@@ -199,9 +196,8 @@ function DashboardContent() {
                   <PlatformStats
                     key={platformKey}
                     platform={platformKey.charAt(0).toUpperCase() + platformKey.slice(1)}
+                    account={account}
                     postCount={getPostCount(platformKey)}
-                    followers={account?.followers}
-                    posts={account?.posts}
                     connected={!!account?.connected}
                     username={account?.username}
                     profileImage={account?.profileImage}
@@ -225,8 +221,8 @@ function DashboardContent() {
                   <div className="flex justify-center p-4">
                     <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
                   </div>
-                ) : posts && posts.length > 0 ? (
-                  <UpcomingPostsList posts={posts.slice(0, 5)} />
+                ) : upcoming.length > 0 ? (
+                  <UpcomingPostsList posts={upcoming.slice(0, 5)} />
                 ) : (
                   <div className="text-center py-6 text-muted-foreground">No upcoming posts. Create one now!</div>
                 )}
@@ -247,6 +243,24 @@ function DashboardContent() {
                     <div className="flex justify-center p-4">
                       <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
                     </div>
+                  ) : activity.length > 0 ? (
+                    activity.map((post: any) => (
+                      <button
+                        key={post.id}
+                        onClick={() => router.push(`/dashboard/post/${post.id}`)}
+                        className="flex w-full items-center justify-between gap-3 rounded-lg border p-3 text-left text-sm hover:bg-muted/50"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-medium truncate">{post.title || post.content || post.description || "Untitled post"}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {platformName(post.platform || "multiple")} · {new Date(post.publishedAt || post.scheduledFor).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <span className={`text-xs font-medium capitalize ${post.status === "failed" ? "text-red-600" : "text-primary"}`}>
+                          {post.status}
+                        </span>
+                      </button>
+                    ))
                   ) : (
                     <div className="text-center py-6 text-muted-foreground">No recent activity to display.</div>
                   )}
@@ -266,8 +280,8 @@ function DashboardContent() {
                     <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
                   </Card>
                 ))
-            ) : posts && posts.length > 0 ? (
-              posts.map((post) => <ScheduledPostCard key={post.id} post={post} />)
+            ) : upcoming.length > 0 ? (
+              upcoming.map((post) => <ScheduledPostCard key={post.id} post={post} />)
             ) : (
               <div className="col-span-full text-center py-12 text-muted-foreground">
                 <p className="mb-4">No scheduled posts found</p>
@@ -281,7 +295,7 @@ function DashboardContent() {
         </TabsContent>
 
         <TabsContent value="analytics" className="space-y-6">
-          <AnalyticsView />
+          <AnalyticsView showHeading={false} />
         </TabsContent>
       </Tabs>
     </div>

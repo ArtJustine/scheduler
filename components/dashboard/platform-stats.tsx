@@ -7,12 +7,12 @@ import { Button } from "@/components/ui/button"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/components/ui/use-toast"
 import { cn } from "@/lib/utils"
+import { formatMetric, metricValue, syncLabel } from "@/lib/metrics"
 
 interface PlatformStatsProps {
   platform: string;
   postCount?: number;
-  followers?: number;
-  posts?: number; // Total posts from platform
+  account?: any;
   connected?: boolean;
   username?: string;
   profileImage?: string;
@@ -21,8 +21,7 @@ interface PlatformStatsProps {
 export function PlatformStats({
   platform,
   postCount = 0,
-  followers = 0,
-  posts = 0,
+  account,
   connected = false,
   username,
   profileImage
@@ -131,20 +130,26 @@ export function PlatformStats({
       <CardContent>
         <div className="grid grid-cols-2 gap-4 mt-2">
           <div>
-            <div className="text-2xl font-bold">{followers.toLocaleString()}</div>
+            <div className="text-2xl font-bold">{formatMetric(metricValue(platform, account, "followers"))}</div>
             <CardDescription className="flex items-center text-[10px]">
               <Users className="mr-1 h-3 w-3" />
               {platform.toLowerCase() === "youtube" ? "Subscribers" : "Followers"}
             </CardDescription>
           </div>
           <div>
-            <div className="text-2xl font-bold">{posts.toLocaleString()}</div>
+            <div className="text-2xl font-bold">{formatMetric(metricValue(platform, account, "posts"))}</div>
             <CardDescription className="flex items-center text-[10px]">
               <ImageIcon className="mr-1 h-3 w-3" />
               {platform.toLowerCase() === "youtube" ? "Videos" : "Posts"}
             </CardDescription>
           </div>
         </div>
+
+        {connected && (
+          <p className={cn("mt-3 text-[10px]", account?.syncStatus === "reconnect" ? "text-amber-600" : "text-muted-foreground")}>
+            {syncLabel(account)}
+          </p>
+        )}
 
         <div className="mt-6 pt-4 border-t">
           <div className="flex items-center justify-between text-xs mb-4">

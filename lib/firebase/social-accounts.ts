@@ -2,6 +2,7 @@ import { doc, getDoc, updateDoc, deleteField, setDoc, collection, query, where, 
 import { firebaseDb, firebaseAuth } from "@/lib/firebase-client"
 import type { SocialAccount, SocialAccountType } from "@/types/social"
 import { getActiveWorkspace } from "./workspaces"
+import { authFetch } from "@/lib/auth-fetch"
 
 // Remove all mock data, preview mode, and offline fallback logic. Only use real Firestore data for all social account functions.
 
@@ -35,362 +36,31 @@ function normalizeAccount(account: any) {
   }
 }
 
-async function hydrateThreadsFollowers(accounts: any, workspaceId?: string, userId?: string) {
-  const threads = accounts?.threads
-  if (!threads || !threads.connected) return accounts
+const SYNC_CHECK_MS = 5 * 60 * 1000
+const lastSyncCheck = new Map<string, number>()
 
-  const currentFollowers = Number(
-    threads.followers ??
-    threads.followersCount ??
-    threads.follower_count ??
-    threads.followers_count ??
-    0
-  ) || 0
-
-  const token = threads.accessToken || threads.access_token
-  if (!token) return accounts
-
-  const lastUpdated = threads.updatedAt ? new Date(threads.updatedAt).getTime() : 0
-  const isOld = Date.now() - lastUpdated > 3600000 // 1 hour
-
-  if (currentFollowers > 0 && !isOld) return accounts
+/**
+ * Asks the server to refresh account numbers. Runs in the background so pages
+ * never wait on a social platform, and tells the UI to reload if anything changed.
+ */
+export async function syncSocialAccounts(workspaceId: string, force = false) {
+  if (typeof window === "undefined" || !firebaseAuth?.currentUser) return null
+  if (!force && Date.now() - (lastSyncCheck.get(workspaceId) || 0) < SYNC_CHECK_MS) return null
+  lastSyncCheck.set(workspaceId, Date.now())
 
   try {
-    // Call the service directly instead of using fetch (avoids relative URL issues on server)
-    const { fetchThreadsStats } = await import("@/lib/threads-service")
-    const { followers, posts } = await fetchThreadsStats(
-      token,
-      threads.id,
-      String(threads.username || "").replace(/^@+/, "")
-    )
-
-    if (followers === 0 && posts === 0 && currentFollowers > 0 && !isOld) return accounts
-
-    const updatedAt = new Date().toISOString()
-    const updatedThreads = {
-      ...threads,
-      followers,
-      posts,
-      updatedAt,
-    }
-
-    if (workspaceId) {
-      const workspaceRef = doc(firebaseDb!, "workspaces", workspaceId)
-      await updateDoc(workspaceRef, {
-        "accounts.threads.followers": followers,
-        "accounts.threads.posts": posts,
-        "accounts.threads.updatedAt": updatedAt,
-        updatedAt: updatedAt,
-      })
-    } else if (userId) {
-      const userRef = doc(firebaseDb!, "users", userId)
-      await updateDoc(userRef, {
-        "threads.followers": followers,
-        "threads.posts": posts,
-        "threads.updatedAt": updatedAt,
-      })
-    }
-
-    return {
-      ...accounts,
-      threads: updatedThreads,
-    }
-  } catch (err) {
-    console.warn("hydrateThreadsFollowers: Failed to hydrate:", err)
-    return accounts
-  }
-}
-
-async function hydrateLinkedInFollowers(accounts: any, workspaceId?: string, userId?: string) {
-  const linkedin = accounts?.linkedin
-  if (!linkedin || !linkedin.connected) return accounts
-
-  const currentFollowers = Number(linkedin.followers || 0)
-  const token = linkedin.accessToken || linkedin.access_token
-  const personId = linkedin.id
-
-  // Allow update if followers is 0 OR if it hasn't been updated in 1 hour
-  const lastUpdated = linkedin.updatedAt ? new Date(linkedin.updatedAt).getTime() : 0
-  const isOld = Date.now() - lastUpdated > 3600000 // 1 hour
-
-  if (currentFollowers > 0 && !isOld) return accounts
-
-  try {
-    const { fetchLinkedInStats } = await import("@/lib/linkedin-service")
-    const { followers, posts } = await fetchLinkedInStats(token, personId)
-
-    // Only update if we actually got some data or if it's been a while
-    if (followers === 0 && posts === 0 && currentFollowers > 0 && !isOld) return accounts
-
-    const updatedAt = new Date().toISOString()
-    const updatedLinkedIn = {
-      ...linkedin,
-      followers: followers || linkedin.followers || 0,
-      posts: posts || linkedin.posts || 0,
-      updatedAt,
-    }
-
-    if (workspaceId) {
-      const workspaceRef = doc(firebaseDb!, "workspaces", workspaceId)
-      await updateDoc(workspaceRef, {
-        "accounts.linkedin.followers": updatedLinkedIn.followers,
-        "accounts.linkedin.posts": updatedLinkedIn.posts,
-        "accounts.linkedin.updatedAt": updatedAt,
-        updatedAt: updatedAt,
-      })
-    } else if (userId) {
-      const userRef = doc(firebaseDb!, "users", userId)
-      await updateDoc(userRef, {
-        "linkedin.followers": updatedLinkedIn.followers,
-        "linkedin.posts": updatedLinkedIn.posts,
-        "linkedin.updatedAt": updatedAt,
-      })
-    }
-
-    return {
-      ...accounts,
-      linkedin: updatedLinkedIn,
-    }
-  } catch (err) {
-    console.warn("hydrateLinkedInFollowers: Failed to hydrate:", err)
-    return accounts
-  }
-}
-
-async function hydratePinterestFollowers(accounts: any, workspaceId?: string, userId?: string) {
-  const pinterest = accounts?.pinterest
-  if (!pinterest || !pinterest.connected) return accounts
-
-  const currentFollowers = Number(pinterest.followers || 0)
-  const token = pinterest.accessToken || pinterest.access_token
-
-  const lastUpdated = pinterest.updatedAt ? new Date(pinterest.updatedAt).getTime() : 0
-  const isOld = Date.now() - lastUpdated > 3600000 // 1 hour
-
-  if (currentFollowers > 0 && !isOld) return accounts
-
-  try {
-    const { fetchPinterestStats } = await import("@/lib/pinterest-service")
-    const { followers, posts } = await fetchPinterestStats(token)
-
-    if (followers === 0 && posts === 0 && currentFollowers > 0 && !isOld) return accounts
-
-    const updatedAt = new Date().toISOString()
-    const updatedPinterest = {
-      ...pinterest,
-      followers: followers || pinterest.followers || 0,
-      posts: posts || pinterest.posts || 0,
-      updatedAt,
-    }
-
-    if (workspaceId) {
-      const workspaceRef = doc(firebaseDb!, "workspaces", workspaceId)
-      await updateDoc(workspaceRef, {
-        "accounts.pinterest.followers": updatedPinterest.followers,
-        "accounts.pinterest.posts": updatedPinterest.posts,
-        "accounts.pinterest.updatedAt": updatedAt,
-        updatedAt: updatedAt,
-      })
-    } else if (userId) {
-      const userRef = doc(firebaseDb!, "users", userId)
-      await updateDoc(userRef, {
-        "pinterest.followers": updatedPinterest.followers,
-        "pinterest.posts": updatedPinterest.posts,
-        "pinterest.updatedAt": updatedAt,
-      })
-    }
-
-    return {
-      ...accounts,
-      pinterest: updatedPinterest,
-    }
-  } catch (err) {
-    console.warn("hydratePinterestFollowers: Failed to hydrate:", err)
-    return accounts
-  }
-}
-
-async function hydrateYouTubeStats(accounts: any, workspaceId?: string, userId?: string) {
-  const youtube = accounts?.youtube
-  if (!youtube || !youtube.connected || !youtube.accessToken) return accounts
-
-  const lastUpdated = youtube.updatedAt ? new Date(youtube.updatedAt).getTime() : 0
-  const isOld = Date.now() - lastUpdated > 3600000 // 1 hour
-
-  if (youtube.followers > 0 && !isOld) return accounts
-
-  try {
-    const { fetchYouTubeStats } = await import("@/lib/social-service")
-    const stats = await fetchYouTubeStats(youtube.accessToken)
-    if (!stats) return accounts
-
-    const updatedAt = new Date().toISOString()
-    const updatedYouTube = { ...youtube, ...stats, updatedAt }
-
-    if (workspaceId) {
-      const workspaceRef = doc(firebaseDb!, "workspaces", workspaceId)
-      await updateDoc(workspaceRef, {
-        "accounts.youtube.followers": stats.followers,
-        "accounts.youtube.posts": stats.posts,
-        "accounts.youtube.views": stats.views,
-        "accounts.youtube.updatedAt": updatedAt,
-        updatedAt,
-      })
-    } else if (userId) {
-      const userRef = doc(firebaseDb!, "users", userId)
-      await updateDoc(userRef, {
-        "youtube.followers": stats.followers,
-        "youtube.posts": stats.posts,
-        "youtube.views": stats.views,
-        "youtube.updatedAt": updatedAt,
-      })
-    }
-    return { ...accounts, youtube: updatedYouTube }
-  } catch (err) {
-    console.warn("hydrateYouTubeStats failed:", err)
-    return accounts
-  }
-}
-
-async function hydrateTikTokStats(accounts: any, workspaceId?: string, userId?: string) {
-  const tiktok = accounts?.tiktok
-  if (!tiktok || !tiktok.connected || !tiktok.accessToken) return accounts
-
-  const lastUpdated = tiktok.updatedAt ? new Date(tiktok.updatedAt).getTime() : 0
-  const isOld = Date.now() - lastUpdated > 3600000 // 1 hour
-
-  if (tiktok.followers > 0 && !isOld) return accounts
-
-  try {
-    const { fetchTikTokStats } = await import("@/lib/social-service")
-    const stats = await fetchTikTokStats(tiktok.accessToken)
-    if (!stats) return accounts
-
-    const updatedAt = new Date().toISOString()
-    const updatedTikTok = { ...tiktok, ...stats, updatedAt }
-
-    if (workspaceId) {
-      const workspaceRef = doc(firebaseDb!, "workspaces", workspaceId)
-      await updateDoc(workspaceRef, {
-        "accounts.tiktok.followers": stats.followers,
-        "accounts.tiktok.posts": stats.posts,
-        "accounts.tiktok.likes": stats.likes,
-        "accounts.tiktok.updatedAt": updatedAt,
-        updatedAt,
-      })
-    } else if (userId) {
-      const userRef = doc(firebaseDb!, "users", userId)
-      await updateDoc(userRef, {
-        "tiktok.followers": stats.followers,
-        "tiktok.posts": stats.posts,
-        "tiktok.likes": stats.likes,
-        "tiktok.updatedAt": updatedAt,
-      })
-    }
-    return { ...accounts, tiktok: updatedTikTok }
-  } catch (err) {
-    console.warn("hydrateTikTokStats failed:", err)
-    return accounts
-  }
-}
-
-async function hydrateInstagramStats(accounts: any, workspaceId?: string, userId?: string) {
-  const instagram = accounts?.instagram
-  if (!instagram || !instagram.connected || !instagram.accessToken || !instagram.id) return accounts
-
-  const lastUpdated = instagram.updatedAt ? new Date(instagram.updatedAt).getTime() : 0
-  const isOld = Date.now() - lastUpdated > 3600000 // 1 hour
-
-  if (instagram.followers > 0 && !isOld) return accounts
-
-  try {
-    const { fetchInstagramStats } = await import("@/lib/social-service")
-    const stats = await fetchInstagramStats(instagram.accessToken, instagram.id)
-    if (!stats) return accounts
-
-    const updatedAt = new Date().toISOString()
-    const updatedInstagram = { ...instagram, ...stats, updatedAt }
-
-    if (workspaceId) {
-      const workspaceRef = doc(firebaseDb!, "workspaces", workspaceId)
-      await updateDoc(workspaceRef, {
-        "accounts.instagram.followers": stats.followers,
-        "accounts.instagram.posts": stats.posts,
-        "accounts.instagram.updatedAt": updatedAt,
-        updatedAt,
-      })
-    } else if (userId) {
-      const userRef = doc(firebaseDb!, "users", userId)
-      await updateDoc(userRef, {
-        "instagram.followers": stats.followers,
-        "instagram.posts": stats.posts,
-        "instagram.updatedAt": updatedAt,
-      })
-    }
-    return { ...accounts, instagram: updatedInstagram }
-  } catch (err) {
-    console.warn("hydrateInstagramStats failed:", err)
-    return accounts
-  }
-}
-
-async function hydrateFacebookFollowers(accounts: any, workspaceId?: string, userId?: string) {
-  const facebook = accounts?.facebook
-  if (!facebook || !facebook.connected) return accounts
-
-  const currentFollowers = Number(facebook.followers || 0)
-  const token = facebook.accessToken || facebook.access_token
-  const pageId = facebook.id
-
-  if (!token || !pageId) return accounts
-
-  const lastUpdated = facebook.updatedAt ? new Date(facebook.updatedAt).getTime() : 0
-  const isOld = Date.now() - lastUpdated > 3600000 // 1 hour
-
-  if (currentFollowers > 0 && !isOld) return accounts
-
-  try {
-    const { config } = await import("@/lib/config")
-    const response = await fetch(
-      `https://graph.facebook.com/v${config.facebook.apiVersion}/${pageId}?fields=followers_count,fan_count&access_token=${token}`
-    )
-
-    if (!response.ok) return accounts
-
-    const data = await response.json()
-    const followers = data.followers_count ?? data.fan_count ?? 0
-
-    if (followers === 0 && currentFollowers > 0 && !isOld) return accounts
-
-    const updatedAt = new Date().toISOString()
-    const updatedFacebook = {
-      ...facebook,
-      followers,
-      updatedAt,
-    }
-
-    if (workspaceId) {
-      const workspaceRef = doc(firebaseDb!, "workspaces", workspaceId)
-      await updateDoc(workspaceRef, {
-        "accounts.facebook.followers": followers,
-        "accounts.facebook.updatedAt": updatedAt,
-        updatedAt: updatedAt,
-      })
-    } else if (userId) {
-      const userRef = doc(firebaseDb!, "users", userId)
-      await updateDoc(userRef, {
-        "facebook.followers": followers,
-        "facebook.updatedAt": updatedAt,
-      })
-    }
-
-    return {
-      ...accounts,
-      facebook: updatedFacebook,
-    }
-  } catch (err) {
-    console.warn("hydrateFacebookFollowers: Failed to hydrate:", err)
-    return accounts
+    const response = await authFetch("/api/accounts/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ workspaceId, force }),
+    })
+    if (!response.ok) return null
+    const result = await response.json()
+    if (result.changed) window.dispatchEvent(new CustomEvent("social-accounts-updated"))
+    return result
+  } catch (error) {
+    console.warn("Account sync failed:", error)
+    return null
   }
 }
 
@@ -435,13 +105,8 @@ export async function getSocialAccounts(userId?: string) {
         linkedin: normalizeAccount(workspaceAccounts.linkedin),
         bluesky: normalizeAccount(workspaceAccounts.bluesky),
       }
-      const withThreads = await hydrateThreadsFollowers(normalized, workspace.id, uid)
-      const withLinkedIn = await hydrateLinkedInFollowers(withThreads, workspace.id, uid)
-      const withPinterest = await hydratePinterestFollowers(withLinkedIn, workspace.id, uid)
-      const withFacebook = await hydrateFacebookFollowers(withPinterest, workspace.id, uid)
-      const withYouTube = await hydrateYouTubeStats(withFacebook, workspace.id, uid)
-      const withTikTok = await hydrateTikTokStats(withYouTube, workspace.id, uid)
-      return await hydrateInstagramStats(withTikTok, workspace.id, uid)
+      void syncSocialAccounts(workspace.id)
+      return normalized
     }
 
     // Fallback for legacy data stored directly in users/{uid} (only if no workspace exists)
@@ -464,13 +129,7 @@ export async function getSocialAccounts(userId?: string) {
       linkedin: normalizeAccount(userData.linkedin),
       bluesky: normalizeAccount(userData.bluesky),
     }
-    const withThreads = await hydrateThreadsFollowers(normalized, undefined, uid)
-    const withLinkedIn = await hydrateLinkedInFollowers(withThreads, undefined, uid)
-    const withPinterest = await hydratePinterestFollowers(withLinkedIn, undefined, uid)
-    const withFacebook = await hydrateFacebookFollowers(withPinterest, undefined, uid)
-    const withYouTube = await hydrateYouTubeStats(withFacebook, undefined, uid)
-    const withTikTok = await hydrateTikTokStats(withYouTube, undefined, uid)
-    return await hydrateInstagramStats(withTikTok, undefined, uid)
+    return normalized
   } catch (error) {
     console.error("Error getting social accounts:", error)
     throw error

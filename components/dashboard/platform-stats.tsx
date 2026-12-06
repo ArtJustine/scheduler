@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/components/ui/use-toast"
 import { cn } from "@/lib/utils"
-import { formatMetric, metricValue, syncLabel } from "@/lib/metrics"
+import { formatMetric, metricValue, supportsMetric, syncLabel } from "@/lib/metrics"
 
 interface PlatformStatsProps {
   platform: string;
@@ -133,6 +133,7 @@ export function PlatformStats({
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-2 gap-4 mt-2">
+          {supportsMetric(platform, "followers") && (
           <div>
             <div className="text-2xl font-bold">{formatMetric(metricValue(platform, account, "followers"))}</div>
             <CardDescription className="flex items-center text-[10px]">
@@ -140,6 +141,7 @@ export function PlatformStats({
               {platform.toLowerCase() === "youtube" ? "Subscribers" : "Followers"}
             </CardDescription>
           </div>
+          )}
           <div>
             <div className="text-2xl font-bold">{formatMetric(metricValue(platform, account, "posts"))}</div>
             <CardDescription className="flex items-center text-[10px]">

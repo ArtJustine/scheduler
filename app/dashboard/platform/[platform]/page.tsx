@@ -8,7 +8,7 @@ import { NoAccounts } from "@/components/dashboard/no-accounts"
 import { useAuth } from "@/lib/auth-provider"
 import { getSocialAccounts } from "@/lib/firebase/social-accounts"
 import { getScheduledPosts } from "@/lib/firebase/posts"
-import { formatMetric, metricValue, platformName, postHasPlatform, syncLabel, upcomingPosts } from "@/lib/metrics"
+import { formatMetric, metricValue, platformName, supportsMetric, postHasPlatform, syncLabel, upcomingPosts } from "@/lib/metrics"
 import { UpcomingPostsList } from "@/components/dashboard/upcoming-posts-list"
 import type { PostType } from "@/types/post"
 
@@ -59,14 +59,15 @@ function PlatformView({ platform }: { platform: string }) {
   }
 
   const youtube = platform === "youtube"
-  const cards = [
-    { label: youtube ? "Subscribers" : "Followers", value: formatMetric(metricValue(platform, account, "followers")) },
-    { label: youtube ? "Videos" : "Posts", value: formatMetric(metricValue(platform, account, "posts")) },
+  const allCards: { label: string; value: string; metric?: "followers" | "posts" | "views" | "likes" }[] = [
+    { label: youtube ? "Subscribers" : "Followers", metric: "followers", value: formatMetric(metricValue(platform, account, "followers")) },
+    { label: youtube ? "Videos" : "Posts", metric: "posts", value: formatMetric(metricValue(platform, account, "posts")) },
     youtube
-      ? { label: "Views", value: formatMetric(metricValue(platform, account, "views")) }
-      : { label: "Likes", value: formatMetric(metricValue(platform, account, "likes")) },
+      ? { label: "Views", metric: "views", value: formatMetric(metricValue(platform, account, "views")) }
+      : { label: "Likes", metric: "likes", value: formatMetric(metricValue(platform, account, "likes")) },
     { label: "Scheduled in Chiyu", value: String(upcomingPosts(posts).length) },
   ]
+  const cards = allCards.filter((c) => !c.metric || supportsMetric(platform, c.metric))
 
   return (
     <div className="space-y-6">

@@ -23,6 +23,9 @@ const NAMES: Record<string, string> = {
 
 export const platformName = (p: string) => NAMES[p.toLowerCase()] || p.charAt(0).toUpperCase() + p.slice(1)
 
+/** False when a platform never gives us this number, so the UI can hide the tile. */
+export const supportsMetric = (platform: string, metric: Metric) => !!SUPPORTED[platform.toLowerCase()]?.includes(metric)
+
 export function metricValue(platform: string, account: any, metric: Metric): number | null {
   if (!account || !SUPPORTED[platform.toLowerCase()]?.includes(metric)) return null
   const value = Number(account[metric] ?? 0) || 0

@@ -1,5 +1,6 @@
 "use client"
 
+import { validatePost, countMedia, PLATFORM_CAPABILITIES } from "@/lib/platform-capabilities"
 import type React from "react"
 import { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
@@ -622,31 +623,17 @@ export default function CreatePostPage() {
     const isVideo = mediaType === "video"
     const hasMedia = mediaUrls.length > 0
 
-    for (const platform of selectedPlatforms) {
-      if (platform === "instagram" && !hasMedia) {
-        setError("Instagram requires an image or video for all post types.")
-        setIsSubmitting(false)
-        window.scrollTo({ top: 0, behavior: "smooth" })
-        return
-      }
-      if (platform === "tiktok" && (!hasMedia || !isVideo)) {
-        setError("TikTok only accepts video files. Please upload a video.")
-        setIsSubmitting(false)
-        window.scrollTo({ top: 0, behavior: "smooth" })
-        return
-      }
-      if (platform === "pinterest" && !hasMedia) {
-        setError("Pinterest requires an image or video for all pins.")
-        setIsSubmitting(false)
-        window.scrollTo({ top: 0, behavior: "smooth" })
-        return
-      }
-      if (platform === "youtube" && youtubeAspectRatio !== "community" && (!hasMedia || !isVideo)) {
-        setError("YouTube video/short posts require a video file.")
-        setIsSubmitting(false)
-        window.scrollTo({ top: 0, behavior: "smooth" })
-        return
-      }
+    const problems = validatePost({
+      platforms: selectedPlatforms,
+      text: content,
+      ...countMedia(mediaUrls, mediaType),
+      youtubePostType: youtubeAspectRatio === "community" ? "community" : undefined,
+    })
+    if (problems.length) {
+      setError(problems.join(" "))
+      setIsSubmitting(false)
+      window.scrollTo({ top: 0, behavior: "smooth" })
+      return
     }
 
     try {
@@ -814,6 +801,28 @@ export default function CreatePostPage() {
               <Plus className="h-6 w-6 group-hover:scale-110 transition-transform" />
             </Button>
           </div>
+
+          {selectedPlatforms.length > 0 && (
+            <div className="rounded-lg border bg-muted/30 p-3 text-sm space-y-1">
+              {selectedPlatforms.map((p) => (
+                <p key={p} className="text-muted-foreground">
+                  <span className="font-medium text-foreground">{PLATFORM_CAPABILITIES[p]?.label || p}:</span>{" "}
+                  {PLATFORM_CAPABILITIES[p]?.note}
+                </p>
+              ))}
+              {(() => {
+                const live = validatePost({
+                  platforms: selectedPlatforms,
+                  text: content,
+                  ...countMedia(mediaUrls, mediaType),
+                  youtubePostType: youtubeAspectRatio === "community" ? "community" : undefined,
+                })
+                return live.length > 0 && (content || mediaUrls.length > 0) ? (
+                  <p className="text-destructive">{live.join(" ")}</p>
+                ) : null
+              })()}
+            </div>
+          )}
 
           {/* Main Content Card */}
           <Card className="shadow-sm border-muted/20">

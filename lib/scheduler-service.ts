@@ -1,4 +1,5 @@
 
+import { validatePost } from "@/lib/platform-capabilities"
 import { instagramGraphBase } from "@/lib/instagram-login"
 import { adminDb } from "./firebase-admin"
 import { config } from "./config"
@@ -132,6 +133,21 @@ export async function publishPost(userId: string, postId: string, post: any) {
     }
 
     const platforms: string[] = post.platforms || (post.platform ? [post.platform] : [])
+    {
+      const urls: string[] = post.mediaUrls?.length ? post.mediaUrls : post.mediaUrl ? [post.mediaUrl] : []
+      const video = post.contentType === "video"
+      const problems = validatePost({
+        platforms,
+        text: post.content,
+        imageCount: video ? 0 : urls.length,
+        videoCount: video && urls.length ? 1 : 0,
+        youtubePostType: post.youtubePostType,
+      })
+      if (problems.length) {
+        await postRef.update({ status: "failed", error: problems.join(" "), updatedAt: new Date().toISOString() })
+        return
+      }
+    }
     const results: Record<string, any> = {}
 
     // Pre-fetch media if needed by platforms that require binary data

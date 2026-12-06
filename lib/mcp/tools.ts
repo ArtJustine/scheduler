@@ -1,3 +1,4 @@
+import { validatePost } from "@/lib/platform-capabilities"
 import { z } from "zod"
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { FieldValue } from "firebase-admin/firestore"
@@ -16,7 +17,6 @@ import { resolveWorkspace } from "@/lib/mcp/workspace"
  */
 
 const PLATFORMS = ["instagram", "tiktok", "threads", "facebook", "linkedin", "pinterest", "bluesky"] as const
-const NEEDS_MEDIA = ["instagram", "tiktok", "pinterest"]
 const MIN_LEAD_MS = 2 * 60 * 1000
 const MAX_LEAD_MS = 365 * 24 * 60 * 60 * 1000
 
@@ -93,11 +93,16 @@ function checkSchedule(iso: string) {
   return null
 }
 
-function checkMedia(platforms: string[], mediaUrls: string[]) {
+function checkMedia(platforms: string[], mediaUrls: string[], text = "") {
   if (mediaUrls.some((u) => !/^https:\/\//i.test(u))) return "mediaUrls must be https links."
-  const missing = platforms.filter((p) => NEEDS_MEDIA.includes(p))
-  if (!mediaUrls.length && missing.length) return `${missing.join(", ")} need an image or video link in mediaUrls.`
-  return null
+  const isVideo = mediaUrls.some((u) => /\.(mp4|mov|webm)(\?|$)/i.test(u))
+  const problems = validatePost({
+    platforms,
+    text,
+    imageCount: isVideo ? 0 : mediaUrls.length,
+    videoCount: isVideo ? 1 : 0,
+  })
+  return problems.length ? problems.join(" ") : null
 }
 
 export function registerChiyuTools(server: McpServer) {
@@ -194,7 +199,7 @@ export function registerChiyuTools(server: McpServer) {
 
         const timeError = checkSchedule(args.scheduledFor)
         if (timeError) return fail(timeError)
-        const mediaError = checkMedia(args.platforms, args.mediaUrls)
+        const mediaError = checkMedia(args.platforms, args.mediaUrls, args.caption)
         if (mediaError) return fail(mediaError)
 
         const ws = await resolveWorkspace(uid, args.workspaceId)
@@ -205,7 +210,8 @@ export function registerChiyuTools(server: McpServer) {
         if (notConnected.length) return fail(`Not connected in this workspace: ${notConnected.join(", ")}. Connect them in Chiyu first.`)
 
         const now = new Date().toISOString()
-        const contentType = args.contentType || (args.mediaUrls.length ? "image" : "text")
+        const looksVideo = args.mediaUrls.some((u) => /\.(mp4|mov|webm)(\?|$)/i.test(u))
+        const contentType = args.contentType || (looksVideo ? "video" : args.mediaUrls.length ? "image" : "text")
         const ref = await adminDb.collection("posts").add({
           title: args.caption.substring(0, 50),
           description: args.caption.substring(0, 100),
@@ -265,7 +271,7 @@ export function registerChiyuTools(server: McpServer) {
           update.scheduledFor = new Date(args.scheduledFor).toISOString()
         }
         if (args.platforms || args.mediaUrls) {
-          const err = checkMedia(platforms, mediaUrls)
+          const err = checkMedia(platforms, mediaUrls, args.caption ?? post.data.content ?? "")
           if (err) return fail(err)
         }
         if (args.platforms) {

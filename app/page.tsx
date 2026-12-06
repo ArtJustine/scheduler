@@ -121,7 +121,7 @@ export default function Home() {
             </h1>
 
             <p className="text-base md:text-xl lg:text-2xl text-slate-500 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed font-medium animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-200">
-              The ultimate social media scheduler and manager tool for teams and creators. Powerful social media posting tools to plan, schedule, and auto-publish content across all your major platforms.
+              Plan once, schedule it, and Chiyu posts to Instagram, TikTok, YouTube, Threads, Facebook, LinkedIn, Pinterest and Bluesky for you. Free while we are in beta.
             </p>
 
             <div className="flex justify-center pt-4 md:pt-6 animate-in fade-in slide-in-from-bottom-10 duration-1000 delay-300">
@@ -143,30 +143,30 @@ export default function Home() {
               <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
                 <Layers className="h-6 w-6" />
               </div>
-              <h3 className="text-xl font-bold font-heading">Multi-Platform Engine</h3>
-              <p className="text-muted-foreground italic">Sync once, publish everywhere.</p>
+              <h3 className="text-xl font-bold font-heading">8 platforms, one place</h3>
+              <p className="text-muted-foreground italic">Write once, post everywhere.</p>
               <p className="text-muted-foreground">
-                One dashboard to rule them all. Sync your content across Instagram, YouTube, and TikTok with zero friction. Our engine handles the technical specifications for each platform automatically—re-encoding videos and optimizing aspect ratios in the background.
+                Connect Instagram, TikTok, YouTube, Threads, Facebook, LinkedIn, Pinterest and Bluesky. Chiyu knows what each one accepts, so you only see options that work. For example, TikTok takes video only, and LinkedIn takes text, image, video or an article link.
               </p>
             </div>
             <div className="space-y-4">
               <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
                 <ShieldCheck className="h-6 w-6" />
               </div>
-              <h3 className="text-xl font-bold font-heading">Enterprise Security</h3>
-              <p className="text-muted-foreground italic">Your trust is our priority.</p>
+              <h3 className="text-xl font-bold font-heading">Safe by design</h3>
+              <p className="text-muted-foreground italic">No passwords shared.</p>
               <p className="text-muted-foreground">
-                Your data is your currency. Chiyu uses bank-grade encryption and official API integrations to ensure your accounts and content are protected. No password sharing, no insecure workarounds—just pure, secure API connectivity.
+                You connect through each platform's official login (OAuth), so Chiyu never sees your password. Bluesky uses an app password you make just for Chiyu. You can disconnect any account at any time.
               </p>
             </div>
             <div className="space-y-4">
               <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
                 <Zap className="h-6 w-6" />
               </div>
-              <h3 className="text-xl font-bold font-heading">AI-Driven Optimization</h3>
-              <p className="text-muted-foreground italic">Data-backed engagement.</p>
+              <h3 className="text-xl font-bold font-heading">AI insights</h3>
+              <p className="text-muted-foreground italic">Know what is working.</p>
               <p className="text-muted-foreground">
-                Don't just post—outperform. Our human-like AI analyzes engagement patterns in real-time to suggest the perfect hashtags, captions, and posting times tailored specifically to your unique audience. It learns your voice to save you hours of writing.
+                Chiyu reads your analytics and gives you plain-language tips on what to post more of. A trends page shows what is picking up right now.
               </p>
             </div>
           </div>
@@ -183,7 +183,7 @@ export default function Home() {
                 Your social media, <span className="italic text-primary">effortlessly</span>
               </h2>
               <p className="text-xl text-muted-foreground">
-                Begin your scheduling journey in three effortless steps
+                Four steps. All of them work today.
               </p>
             </div>
 
@@ -192,9 +192,9 @@ export default function Home() {
                 <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors">
                   <Star className="h-6 w-6 text-primary" />
                 </div>
-                <h3 className="text-2xl font-bold font-heading mb-3">SEO Optimization</h3>
+                <h3 className="text-2xl font-bold font-heading mb-3">Captions and hashtags</h3>
                 <p className="text-muted-foreground">
-                  Rank higher with built-in styling and hashtag recommendations tailored for maximum reach.
+                  Save your best captions and hashtag sets, and reuse them in one tap.
                 </p>
               </div>
 
@@ -202,9 +202,9 @@ export default function Home() {
                 <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors">
                   <Zap className="h-6 w-6 text-primary" />
                 </div>
-                <h3 className="text-2xl font-bold font-heading mb-3">Human-like AI Generator</h3>
+                <h3 className="text-2xl font-bold font-heading mb-3">Works with Claude</h3>
                 <p className="text-muted-foreground">
-                  Generate authentic, engaging captions and content ideas that sound exactly like you.
+                  Connect Claude to Chiyu and ask it to schedule posts, check analytics or manage workspaces for you.
                 </p>
               </div>
             </div>
@@ -217,7 +217,7 @@ export default function Home() {
                 </div>
                 <h3 className="text-xl font-bold text-foreground">Create</h3>
                 <p className="text-muted-foreground text-sm">
-                  Design your content with precision.
+                  Write your post, add an image or video, pick your platforms.
                 </p>
               </div>
 
@@ -228,7 +228,7 @@ export default function Home() {
                 </div>
                 <h3 className="text-xl font-bold text-foreground">Schedule</h3>
                 <p className="text-muted-foreground text-sm">
-                  Pick the best time for maximum reach.
+                  Choose a date and time, or post right now.
                 </p>
               </div>
 
@@ -239,7 +239,7 @@ export default function Home() {
                 </div>
                 <h3 className="text-xl font-bold text-foreground">Publish</h3>
                 <p className="text-muted-foreground text-sm">
-                  Auto-post everywhere instantly.
+                  Chiyu posts for you, even when you are offline.
                 </p>
               </div>
 
@@ -250,7 +250,7 @@ export default function Home() {
                 </div>
                 <h3 className="text-xl font-bold text-foreground">Analyze</h3>
                 <p className="text-muted-foreground text-sm">
-                  Track performance across platforms.
+                  See how each post and account is doing.
                 </p>
               </div>
             </div>
@@ -271,7 +271,7 @@ export default function Home() {
         <div className="container px-6">
           <div className="text-center mb-16 space-y-4">
             <h2 className="text-3xl md:text-5xl font-bold font-heading text-white">Full-Stack Control</h2>
-            <p className="text-gray-400 max-w-2xl mx-auto">Everything you need to dominate your social media stack, organized into a single, intuitive command center.</p>
+            <p className="text-gray-400 max-w-2xl mx-auto">What you can use today.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
             {/* Dashboard Preview */}
@@ -281,7 +281,7 @@ export default function Home() {
               </div>
               <div className="space-y-2">
                 <h4 className="text-xl font-bold text-white">Universal Dashboard</h4>
-                <p className="text-sm text-gray-400">A bird's-eye view of your entire social ecosystem. Track growth, upcoming posts, and account health in real-time.</p>
+                <p className="text-sm text-gray-400">See your connected accounts, upcoming posts and activity in one dashboard.</p>
               </div>
             </div>
 
@@ -292,7 +292,7 @@ export default function Home() {
               </div>
               <div className="space-y-2">
                 <h4 className="text-xl font-bold text-white">Smart Posts</h4>
-                <p className="text-sm text-gray-400">Native-feeling posts for every platform. Chiyu automatically formats and pre-checks your content for platform-specific rules.</p>
+                <p className="text-sm text-gray-400">Each platform only offers what it really supports. Chiyu checks your post before it goes out, so you do not find out about a rejected upload later.</p>
               </div>
             </div>
 
@@ -302,8 +302,8 @@ export default function Home() {
                 <Youtube className="h-16 w-16 text-red-400" />
               </div>
               <div className="space-y-2">
-                <h4 className="text-xl font-bold text-white">Short-Form Studio</h4>
-                <p className="text-sm text-gray-400">Optimized for Reels, Shorts, and TikTok. Bulk upload and let Chiyu handle the distribution across your video channels.</p>
+                <h4 className="text-xl font-bold text-white">Reels, Shorts and TikTok</h4>
+                <p className="text-sm text-gray-400">Post Reels, Shorts and TikToks from one upload.</p>
               </div>
             </div>
 
@@ -314,7 +314,7 @@ export default function Home() {
               </div>
               <div className="space-y-2">
                 <h4 className="text-xl font-bold text-white">Precision Scheduling</h4>
-                <p className="text-sm text-gray-400">Queue posts weeks in advance. Our resilient engine ensures your content goes live even if you're offline.</p>
+                <p className="text-sm text-gray-400">Queue posts ahead of time. They publish on schedule, even if you are offline.</p>
               </div>
             </div>
 
@@ -324,8 +324,8 @@ export default function Home() {
                 <BarChart3 className="h-16 w-16 text-green-400" />
               </div>
               <div className="space-y-2">
-                <h4 className="text-xl font-bold text-white">Pro Insights</h4>
-                <p className="text-sm text-gray-400">Stop guessing. Get detailed analytics on reach, engagement, and follower growth to double down on what works.</p>
+                <h4 className="text-xl font-bold text-white">Analytics</h4>
+                <p className="text-sm text-gray-400">Analytics for your accounts, with AI tips on what to do next.</p>
               </div>
             </div>
 
@@ -335,14 +335,57 @@ export default function Home() {
                 <Calendar className="h-16 w-16 text-blue-400" />
               </div>
               <div className="space-y-2">
-                <h4 className="text-xl font-bold text-white">Content Planner</h4>
-                <p className="text-sm text-gray-400">Visualize your content strategy with our drag-and-drop calendar. Balance your feed across all platforms effortlessly.</p>
+                <h4 className="text-xl font-bold text-white">Calendar</h4>
+                <p className="text-sm text-gray-400">See everything you have scheduled on a calendar, across all platforms.</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
+
+            {/* Working now / Coming soon */}
+      <section className="w-full py-20 bg-background border-t border-border/50">
+        <div className="container px-6">
+          <div className="max-w-4xl mx-auto space-y-10">
+            <div className="text-center space-y-3">
+              <h2 className="text-4xl font-bold font-heading">Where Chiyu is today</h2>
+              <p className="text-muted-foreground">Chiyu is in free beta. Here is what works and what is next.</p>
+            </div>
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="rounded-2xl border border-border/60 p-6 space-y-3">
+                <h3 className="text-xl font-bold font-heading">Working now</h3>
+                <ul className="space-y-2 text-muted-foreground list-disc pl-5">
+                  <li>Schedule or post now to 8 platforms</li>
+                  <li>Per-platform checks for text, image and video</li>
+                  <li>Calendar and media library</li>
+                  <li>Caption library and hashtag sets</li>
+                  <li>Analytics with AI tips, plus a trends page</li>
+                  <li>Link in bio page</li>
+                  <li>Multiple workspaces</li>
+                  <li>Connect Claude to schedule and manage posts</li>
+                </ul>
+              </div>
+              <div className="rounded-2xl border border-dashed border-border p-6 space-y-3">
+                <h3 className="text-xl font-bold font-heading">Coming soon</h3>
+                <ul className="space-y-2 text-muted-foreground list-disc pl-5">
+                  <li>AI caption writer</li>
+                  <li>Drag-and-drop calendar</li>
+                  <li>Bulk upload</li>
+                  <li>Team members, roles and approvals</li>
+                  <li>Multi-image carousels</li>
+                  <li>LinkedIn article posts</li>
+                  <li>X (Twitter)</li>
+                  <li>Schedule blog articles to your own website</li>
+                </ul>
+              </div>
+            </div>
+            <p className="text-center text-muted-foreground">
+              Missing something you need? Message me on Threads at @letscodewithart. Beta testers shape what gets built first.
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* FAQ Section */}
       <section className="w-full py-20 md:py-32 bg-secondary/5">
@@ -361,9 +404,9 @@ export default function Home() {
                 </p>
               </div>
               <div className="py-6 space-y-2">
-                <h3 className="text-left font-semibold text-lg">How does the AI content generator work?</h3>
+                <h3 className="text-left font-semibold text-lg">Does Chiyu write captions with AI?</h3>
                 <p className="text-muted-foreground">
-                  Our content engine uses large language models specifically trained on high-performance social media data. It doesn't just "write text"; it analyzes your niche, recommends top-performing hashtags, and generates captions designed to stop the scroll, all while maintaining your unique brand voice.
+                  Today, AI in Chiyu gives you tips based on your analytics. An AI caption writer is on the way (see Coming soon above). You can also connect Claude to Chiyu and have it draft and schedule posts for you.
                 </p>
               </div>
               <div className="py-6 space-y-2">
@@ -375,7 +418,7 @@ export default function Home() {
               <div className="py-6 space-y-2">
                 <h3 className="text-left font-semibold text-lg">Can I manage a team with Chiyu?</h3>
                 <p className="text-muted-foreground">
-                  Yes, Chiyu Pro (launching soon) includes team workspaces, approval workflows, and role-based access control. Early bird users will have the opportunity to beta-test team features before the public release.
+                  You can create separate workspaces, for example one per brand or client, and switch between them. Team members, approvals and roles are coming soon.
                 </p>
               </div>
               <div className="py-6 space-y-2">

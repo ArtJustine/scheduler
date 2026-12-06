@@ -245,8 +245,8 @@ export default function LinkInBioPage() {
     if (!user) return null
 
     return (
-        <div className="flex-1 space-y-8 p-8 pt-6">
-            <div className="flex items-center justify-between">
+        <div className="flex-1 space-y-6 md:space-y-8 md:p-8 md:pt-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 className="text-3xl font-bold tracking-tight">Link-in-Bio</h2>
                     <p className="text-muted-foreground">
@@ -272,16 +272,16 @@ export default function LinkInBioPage() {
                 {/* Editor Side */}
                 <div className="lg:col-span-7 space-y-8">
                     <Tabs defaultValue="links" className="w-full">
-                        <TabsList className="flex w-fit gap-3 mb-8 bg-muted/50 p-1 rounded-xl">
-                            <TabsTrigger value="links" className="rounded-lg px-4 py-2 text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm">
+                        <TabsList className="grid grid-cols-3 w-full sm:flex sm:w-fit gap-1 sm:gap-3 mb-6 sm:mb-8 bg-muted/50 p-1 rounded-xl h-auto">
+                            <TabsTrigger value="links" className="rounded-lg px-2 sm:px-4 py-2 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm">
                                 <Layout className="mr-2 h-4 w-4" />
                                 Links
                             </TabsTrigger>
-                            <TabsTrigger value="appearance" className="rounded-lg px-4 py-2 text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm">
+                            <TabsTrigger value="appearance" className="rounded-lg px-2 sm:px-4 py-2 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm">
                                 <Palette className="mr-2 h-4 w-4" />
                                 Appearance
                             </TabsTrigger>
-                            <TabsTrigger value="settings" className="rounded-lg px-4 py-2 text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm">
+                            <TabsTrigger value="settings" className="rounded-lg px-2 sm:px-4 py-2 text-xs sm:text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm">
                                 <Globe className="mr-2 h-4 w-4" />
                                 Settings
                             </TabsTrigger>
@@ -354,7 +354,7 @@ export default function LinkInBioPage() {
                                                         />
                                                         <div className="flex gap-4 items-center">
                                                             <div className="space-y-1">
-                                                                <Label className="text-xs">Alignment</Label>
+                                                                <Label className="text-xs whitespace-nowrap">Alignment</Label>
                                                                 <select 
                                                                     className="w-full text-sm rounded bg-background border p-1"
                                                                     value={link.layout || 'center'}
@@ -366,7 +366,7 @@ export default function LinkInBioPage() {
                                                                 </select>
                                                             </div>
                                                             <div className="space-y-1">
-                                                                <Label className="text-xs">Font Color</Label>
+                                                                <Label className="text-xs whitespace-nowrap">Font Color</Label>
                                                                 <div className="flex items-center gap-2">
                                                                     <input type="color" className="h-6 w-6 rounded border-0 p-0" value={link.fontColor || '#ffffff'} onChange={(e) => updateLink(link.id, { fontColor: e.target.value })} />
                                                                 </div>

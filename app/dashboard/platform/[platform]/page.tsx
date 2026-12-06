@@ -74,7 +74,7 @@ function PlatformView({ platform }: { platform: string }) {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{name}</h1>
           <p className="text-sm text-muted-foreground">
-            {account.username} · {syncLabel(account)}
+            {account.username} · {syncLabel(account, platform)}
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={() => router.push("/dashboard/connections")}>

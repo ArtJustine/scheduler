@@ -6,7 +6,6 @@
 import { adminDb } from "@/lib/firebase-admin"
 import config from "@/lib/config"
 import { IG_GRAPH } from "@/lib/instagram-login"
-import { fetchLinkedInStats } from "@/lib/linkedin-service"
 
 export type SyncStatus = "ok" | "reconnect" | "unavailable"
 
@@ -228,16 +227,24 @@ async function syncFacebook(a: any): Promise<Result> {
   return { status: "ok", metrics: { followers: num(d.followers_count ?? d.fan_count) } }
 }
 
-async function syncLinkedIn(a: any): Promise<Result> {
+/**
+ * LinkedIn does not share follower or post counts with normal apps, so we do not
+ * ask for them. Posts is the number of posts Chiyu itself published to LinkedIn.
+ */
+async function syncLinkedIn(a: any, workspaceId?: string): Promise<Result> {
   const check = await http("https://api.linkedin.com/v2/userinfo", bearer(a.accessToken))
   if (check.status === 401) return { status: "reconnect" }
-  // LinkedIn only shares these counts with approved apps. Zeros mean "not shared".
-  const { followers, posts } = await fetchLinkedInStats(a.accessToken, a.id)
-  if (!followers && !posts) return { status: "unavailable" }
-  return { status: "ok", metrics: { followers: followers || undefined, posts: posts || undefined } }
+  if (!workspaceId) return { status: "ok" }
+  const snap = await adminDb
+    .collection("posts")
+    .where("workspaceId", "==", workspaceId)
+    .where("status", "in", ["published", "partial"])
+    .get()
+  const posts = snap.docs.filter((d) => d.data().platformResults?.linkedin?.success).length
+  return { status: "ok", metrics: { posts } }
 }
 
-const SYNCERS: Record<string, (account: any) => Promise<Result>> = {
+const SYNCERS: Record<string, (account: any, workspaceId?: string) => Promise<Result>> = {
   youtube: syncYouTube,
   tiktok: syncTikTok,
   pinterest: syncPinterest,
@@ -265,7 +272,7 @@ export async function syncWorkspaceAccounts(workspaceId: string, force = false) 
       let result: Result
       try {
         result =
-          account.accessToken || platform === "bluesky" ? await sync(account) : { status: "reconnect" }
+          account.accessToken || platform === "bluesky" ? await sync(account, workspaceId) : { status: "reconnect" }
       } catch (error: any) {
         // Log the type only: request URLs can contain access tokens.
         console.warn(`Account sync failed for ${platform}: ${error?.name || "Error"}`)

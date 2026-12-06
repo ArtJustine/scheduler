@@ -10,7 +10,7 @@ const SUPPORTED: Record<string, Metric[]> = {
   threads: ["followers", "posts"],
   bluesky: ["followers", "posts"],
   pinterest: ["followers", "posts"],
-  linkedin: ["followers", "posts"],
+  linkedin: ["posts"],
   facebook: ["followers"],
 }
 
@@ -40,8 +40,11 @@ export function totalMetric(accounts: Record<string, any>, platforms: string[], 
   return values.length ? values.reduce((a, b) => a + b, 0) : null
 }
 
-export function syncLabel(account: any): string {
+export function syncLabel(account: any, platform?: string): string {
   if (!account) return ""
+  if (platform?.toLowerCase() === "linkedin" && account.syncStatus !== "reconnect") {
+    return "LinkedIn does not share follower counts. Posts counts what Chiyu published."
+  }
   const when = account.updatedAt
     ? new Date(account.updatedAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
     : "never"

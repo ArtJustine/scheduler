@@ -151,7 +151,7 @@ export function PlatformStats({
 
         {connected && (
           <p className={cn("mt-3 text-[10px]", account?.syncStatus === "reconnect" ? "text-amber-600" : "text-muted-foreground")}>
-            {syncLabel(account)}
+            {syncLabel(account, platform)}
           </p>
         )}
 

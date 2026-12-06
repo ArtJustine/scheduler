@@ -1,13 +1,12 @@
 import { getAuthedUser } from "@/lib/server-auth"
-import { NextResponse } from "next/server"
+import { NextResponse, after } from "next/server"
 import { checkScheduledPosts } from "@/lib/scheduler-service"
 import { config } from "@/lib/config"
 
 // Force dynamic rendering — cron routes must never be statically pre-rendered
 export const dynamic = "force-dynamic"
-// Vercel Hobby max is 10s. Pro/Business allows up to 300s.
-// Set to 60s as a safe default that works on Pro and is capped to 10s on Hobby.
-export const maxDuration = 60
+// Time allowed for publishing, including video processing, after the response is sent
+export const maxDuration = 300
 
 async function isAuthorizedRequest(request: Request): Promise<boolean> {
   const expected = config.app.cronSecret
@@ -23,37 +22,25 @@ async function isAuthorizedRequest(request: Request): Promise<boolean> {
   return !!(await getAuthedUser(request))?.isAdmin
 }
 
-export async function GET(request: Request) {
-  try {
-    if (!(await isAuthorizedRequest(request))) {
-      console.warn("Cron GET: Unauthorized")
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
-
-    console.log("Cron GET: Starting scheduler at", new Date().toISOString())
-    await checkScheduledPosts()
-    console.log("Cron GET: Scheduler completed at", new Date().toISOString())
-    return NextResponse.json({ success: true, message: "Scheduler ran successfully" })
-  } catch (error: any) {
-    console.error("Cron GET: Error:", error?.message || error)
-    return NextResponse.json({ error: error.message || "Internal server error" }, { status: 500 })
+async function handle(request: Request) {
+  if (!(await isAuthorizedRequest(request))) {
+    console.warn(`Cron ${request.method}: Unauthorized`)
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+
+  // Reply right away so timer services don't time out, then do the publishing
+  after(async () => {
+    console.log("Cron: Starting scheduler at", new Date().toISOString())
+    try {
+      await checkScheduledPosts()
+      console.log("Cron: Scheduler completed at", new Date().toISOString())
+    } catch (error: any) {
+      console.error("Cron: Error:", error?.message || error)
+    }
+  })
+
+  return NextResponse.json({ success: true, message: "Scheduler started" })
 }
 
-// GitHub Actions can also POST — some curl setups default to POST
-export async function POST(request: Request) {
-  try {
-    if (!(await isAuthorizedRequest(request))) {
-      console.warn("Cron POST: Unauthorized")
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
-
-    console.log("Cron POST: Starting scheduler at", new Date().toISOString())
-    await checkScheduledPosts()
-    console.log("Cron POST: Scheduler completed at", new Date().toISOString())
-    return NextResponse.json({ success: true, message: "Scheduler ran successfully" })
-  } catch (error: any) {
-    console.error("Cron POST: Error:", error?.message || error)
-    return NextResponse.json({ error: error.message || "Internal server error" }, { status: 500 })
-  }
-}
+export const GET = handle
+export const POST = handle

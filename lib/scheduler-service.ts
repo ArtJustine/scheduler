@@ -3,6 +3,24 @@ import { instagramGraphBase } from "@/lib/instagram-login"
 import { adminDb } from "./firebase-admin"
 import { config } from "./config"
 
+// A run that gets cut off leaves a post on "publishing" forever. Mark it failed so it can be retried.
+// It is not retried automatically, because it may already be live on some platforms.
+async function markStuckPosts() {
+  if (!adminDb) return
+  const cutoff = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+  const snapshot = await adminDb.collection("posts").where("status", "==", "publishing").get()
+  const stuck = snapshot.docs.filter((doc) => (doc.data().updatedAt || doc.data().scheduledFor) < cutoff)
+  await Promise.all(
+    stuck.map((doc) =>
+      doc.ref.update({
+        status: "failed",
+        error: "Publishing did not finish. Check your social account before trying again.",
+        updatedAt: new Date().toISOString(),
+      })
+    )
+  )
+}
+
 // Function to check for scheduled posts that need to be published
 export async function checkScheduledPosts() {
   console.log("checkScheduledPosts: Initializing...")
@@ -11,6 +29,8 @@ export async function checkScheduledPosts() {
       console.error("checkScheduledPosts: Database (adminDb) is null or undefined!")
       return
     }
+
+    await markStuckPosts()
 
     const now = new Date().toISOString()
     console.log(`checkScheduledPosts: Current time (UTC): ${now}`)

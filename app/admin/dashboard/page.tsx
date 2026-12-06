@@ -6,18 +6,12 @@ import Link from "next/link"
 import { useAuth } from "../../../lib/auth-provider"
 import { Button } from "../../../components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../../components/ui/card"
-import { PlusCircle, FileText, FolderOpen, Eye, Edit, Trash2, LogOut, Users, Mail, Lock, MessageSquare } from "lucide-react"
-import type { BlogPost } from "../../../types/blog"
-import { getWaitlistSignups } from "@/lib/firebase/waitlist"
+import { LogOut, Users, Lock, MessageSquare } from "lucide-react"
 
 export default function AdminDashboardPage() {
     const { user, loading } = useAuth()
     const router = useRouter()
     const [stats, setStats] = useState({
-        totalPosts: 0,
-        publishedPosts: 0,
-        draftPosts: 0,
-        totalViews: 0,
         totalWaitlist: 0,
         totalHelp: 0,
     })
@@ -35,17 +29,10 @@ export default function AdminDashboardPage() {
     const fetchStats = async () => {
         try {
             const { firebaseDb } = await import("@/lib/firebase-client")
-            const { collection, getDocs, query, where } = await import("firebase/firestore")
+            const { collection, getDocs } = await import("firebase/firestore")
             const { getWaitlistSignups } = await import("@/lib/firebase/waitlist")
 
             if (firebaseDb) {
-                // Fetch Blog Stats
-                const querySnapshot = await getDocs(collection(firebaseDb, "blog_posts"))
-                const posts = querySnapshot.docs.map(doc => ({
-                    id: doc.id,
-                    ...doc.data()
-                })) as BlogPost[]
-
                 // Fetch Waitlist Stats
                 const waitlistEntries = await getWaitlistSignups()
 
@@ -53,10 +40,6 @@ export default function AdminDashboardPage() {
                 const helpSnapshot = await getDocs(collection(firebaseDb, "help_requests"))
 
                 setStats({
-                    totalPosts: posts.length,
-                    publishedPosts: posts.filter((p: BlogPost) => p.status === "published").length,
-                    draftPosts: posts.filter((p: BlogPost) => p.status === "draft").length,
-                    totalViews: posts.reduce((acc: number, p: BlogPost) => acc + (p.views || 0), 0),
                     totalWaitlist: waitlistEntries.length,
                     totalHelp: helpSnapshot.size,
                 })
@@ -101,45 +84,11 @@ export default function AdminDashboardPage() {
                 {/* Page Title */}
                 <div className="mb-8">
                     <h1 className="text-4xl font-bold tracking-tight">Dashboard</h1>
-                    <p className="text-muted-foreground mt-2">Manage your content and waitlist</p>
+                    <p className="text-muted-foreground mt-2">Manage your waitlist and support requests</p>
                 </div>
 
-                {/* Quick Actions */}
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">
-                    <Link href="/admin/posts/new">
-                        <Card className="hover:border-primary transition-colors cursor-pointer">
-                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <CardTitle className="text-sm font-medium">New Post</CardTitle>
-                                <PlusCircle className="h-4 w-4 text-muted-foreground" />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-xs text-muted-foreground">Create a new blog post</div>
-                            </CardContent>
-                        </Card>
-                    </Link>
-
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">Total Posts</CardTitle>
-                            <FileText className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{stats.totalPosts}</div>
-                            <p className="text-xs text-muted-foreground">All blog posts</p>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">Published</CardTitle>
-                            <Eye className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{stats.publishedPosts}</div>
-                            <p className="text-xs text-muted-foreground">Live on site</p>
-                        </CardContent>
-                    </Card>
-
+                {/* Stats */}
+                <div className="grid gap-6 md:grid-cols-2 mb-8">
                     <Card>
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                             <CardTitle className="text-sm font-medium">Waitlist</CardTitle>
@@ -164,22 +113,7 @@ export default function AdminDashboardPage() {
                 </div>
 
                 {/* Quick Links */}
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Blog Posts</CardTitle>
-                            <CardDescription>Manage your content</CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                            <Link href="/admin/posts">
-                                <Button className="w-full justify-start" variant="outline">
-                                    <FileText className="mr-2 h-4 w-4" />
-                                    All Posts
-                                </Button>
-                            </Link>
-                        </CardContent>
-                    </Card>
-
+                <div className="grid gap-6 md:grid-cols-2">
                     <Card>
                         <CardHeader>
                             <CardTitle>Waitlist</CardTitle>
@@ -205,21 +139,6 @@ export default function AdminDashboardPage() {
                                 <Button className="w-full justify-start" variant="outline">
                                     <MessageSquare className="mr-2 h-4 w-4" />
                                     Manage Requests
-                                </Button>
-                            </Link>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>System</CardTitle>
-                            <CardDescription>Settings</CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                            <Link href="/admin/categories">
-                                <Button className="w-full justify-start" variant="outline">
-                                    <FolderOpen className="mr-2 h-4 w-4" />
-                                    Categories
                                 </Button>
                             </Link>
                         </CardContent>

@@ -75,15 +75,6 @@ service cloud.firestore {
       allow write: if isUser(uid);
     }
 
-    match /blog_posts/{id} {
-      allow read: if resource.data.status == 'published' || isAdmin();
-      allow write: if isAdmin();
-    }
-    match /blog_categories/{id} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
     match /waitlist/{id} {
       allow read, update, delete: if isAdmin();
       allow create: if false; // goes through /api/waitlist

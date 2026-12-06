@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { config } from "@/lib/config"
 import { cookies } from "next/headers"
 import { instagramOAuth } from "@/lib/oauth-utils"
+import { instagramLoginEnabled, connectWithInstagramLogin } from "@/lib/instagram-login"
 export const dynamic = "force-dynamic"
 
 export async function GET(request: NextRequest) {
@@ -72,6 +73,33 @@ export async function GET(request: NextRequest) {
       cookieDomain = ".chiyusocial.com"
     }
 
+    // Direct Instagram sign-in: no Facebook Page involved
+    if (instagramLoginEnabled()) {
+      try {
+        const account = await connectWithInstagramLogin(code.replace(/#_$/, ""), config.instagram.redirectUri)
+        const targetWorkspace =
+          workspaceId || (await adminDb.collection("users").doc(userId).get()).data()?.activeWorkspaceId
+        if (!targetWorkspace) throw new Error("No workspace found for this account")
+        await adminDb.collection("workspaces").doc(targetWorkspace).update({
+          "accounts.instagram": { ...account, updatedAt: new Date().toISOString() },
+          updatedAt: new Date().toISOString(),
+        })
+        const done = NextResponse.redirect(new URL("/dashboard/connections?success=instagram_connected", request.url))
+        for (const name of ["oauth_state", "oauth_user_id", "oauth_redirect_uri", "oauth_workspace_id"]) {
+          done.cookies.delete(name)
+        }
+        return done
+      } catch (loginError: any) {
+        console.error("Instagram login failed:", loginError?.message)
+        return NextResponse.redirect(
+          new URL(
+            `/dashboard/connections?error=instagram_auth_failed&message=${encodeURIComponent(loginError?.message || "Sign-in failed")}`,
+            request.url
+          )
+        )
+      }
+    }
+
     // Exchange authorization code for access token
     let tokenData;
     // Use the same config URI as the auth request to ensure they match exactly
@@ -88,9 +116,7 @@ export async function GET(request: NextRequest) {
       console.log("Token exchange success, platform:", tokenData.platform)
     } catch (igErr: any) {
       console.error("Token exchange failed:", igErr)
-      const secret = config.instagram.appSecret || "MISSING"
-      const debugInfo = `URI: ${exchangeRedirectUri}, Secret starts with: ${secret.substring(0, 4)}`
-      return NextResponse.redirect(new URL(`/dashboard/connections?error=token_exchange_failed&message=${encodeURIComponent(igErr.message + " | " + debugInfo)}`, request.url))
+      return NextResponse.redirect(new URL(`/dashboard/connections?error=token_exchange_failed&message=${encodeURIComponent(igErr.message)}`, request.url))
     }
 
     // Get user info and stats from Instagram
@@ -173,13 +199,13 @@ export async function GET(request: NextRequest) {
       console.warn("Instagram account discovery failed:", err)
     }
 
-    // 2a. Final Emergency Fallback if still no user ID found
+    // Without a real account ID nothing would work, so say why instead of saving it
     if (!tokenData.user_id) {
-      console.warn("Emergency: No Instagram account discovered. Using fallback ID.")
+      const why = "No Instagram account linked to a Facebook Page was found for this Facebook login."
+      return NextResponse.redirect(new URL(`/dashboard/connections?error=instagram_auth_failed&message=${encodeURIComponent(why)}`, request.url))
     }
 
-    // Use app user ID only as specific fallback if absolutely necessary to allow debugging
-    const finalInstagramId = tokenData.user_id || `unknown_${Date.now()}`
+    const finalInstagramId = tokenData.user_id
 
     console.log("Finalizing Instagram Connection for:", username, "ID:", finalInstagramId)
 

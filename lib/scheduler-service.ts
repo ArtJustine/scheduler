@@ -1,4 +1,5 @@
 
+import { instagramGraphBase } from "@/lib/instagram-login"
 import { adminDb } from "./firebase-admin"
 import { config } from "./config"
 
@@ -345,6 +346,7 @@ async function publishToInstagram(userId: string, post: any) {
       throw new Error("Instagram Business ID missing. Please reconnect your account and ensure your Instagram account is a Business account linked to a Facebook Page.")
     }
     const accessToken = instagram.accessToken
+    const graphBase = instagramGraphBase(instagram)
 
     // Auto-detect media type from post data
     const isVideo = post.contentType === "video" || post.mediaUrl?.match(/\.(mp4|mov|avi|wmv|flv)$/i)
@@ -365,7 +367,7 @@ async function publishToInstagram(userId: string, post: any) {
     }
 
     // 1. Create Media Container using URL-encoded params (Meta's standard format)
-    const containerUrl = `https://graph.facebook.com/v${config.instagram.apiVersion}/${igUserId}/media`
+    const containerUrl = `${graphBase}/${igUserId}/media`
     const params = new URLSearchParams()
     params.append("access_token", accessToken)
     params.append("caption", post.content || post.description || "")
@@ -414,7 +416,7 @@ async function publishToInstagram(userId: string, post: any) {
       while (!isReady && attempts < maxAttempts) {
         await new Promise(resolve => setTimeout(resolve, 5000))
 
-        const statusRes = await fetch(`https://graph.facebook.com/v${config.instagram.apiVersion}/${creationId}?fields=status_code&access_token=${accessToken}`)
+        const statusRes = await fetch(`${graphBase}/${creationId}?fields=status_code&access_token=${accessToken}`)
         const statusData = await statusRes.json()
 
         if (statusData.error) {
@@ -448,7 +450,7 @@ async function publishToInstagram(userId: string, post: any) {
     publishParams.append("creation_id", creationId)
     publishParams.append("access_token", accessToken)
 
-    const publishRes = await fetch(`https://graph.facebook.com/v${config.instagram.apiVersion}/${igUserId}/media_publish`, {
+    const publishRes = await fetch(`${graphBase}/${igUserId}/media_publish`, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: publishParams.toString(),

@@ -17,6 +17,9 @@ export const config = {
     appId: process.env.INSTAGRAM_APP_ID || "",
     // Use the Meta App Secret that corresponds with the App ID above
     appSecret: process.env.INSTAGRAM_APP_SECRET || "",
+    // Only for sign-in directly on Instagram (no Facebook Page needed)
+    loginAppId: process.env.INSTAGRAM_LOGIN_APP_ID || "",
+    loginAppSecret: process.env.INSTAGRAM_LOGIN_APP_SECRET || "",
     // Hardcode Redirect URI to ensure exact match between Auth and Callback, ignoring Vercel env
     // NO trailing slash - must match Meta App Dashboard configuration exactly
     redirectUri: "https://chiyusocial.com/api/auth/callback/instagram",
@@ -134,7 +137,10 @@ export const config = {
 export const isPlatformConfigured = (platform: string): boolean => {
   switch (platform) {
     case "instagram":
-      return !!(config.instagram.appId && config.instagram.appSecret);
+      return !!(
+        (config.instagram.appId && config.instagram.appSecret) ||
+        (config.instagram.loginAppId && config.instagram.loginAppSecret)
+      );
     case "tiktok":
       return !!(config.tiktok.clientKey && config.tiktok.clientSecret);
     case "youtube":

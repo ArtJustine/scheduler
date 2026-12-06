@@ -5,6 +5,7 @@
  */
 import { adminDb } from "@/lib/firebase-admin"
 import config from "@/lib/config"
+import { IG_GRAPH } from "@/lib/instagram-login"
 import { fetchLinkedInStats } from "@/lib/linkedin-service"
 
 export type SyncStatus = "ok" | "reconnect" | "unavailable"
@@ -183,7 +184,31 @@ async function syncThreads(a: any): Promise<Result> {
   return { status: followers === undefined ? "unavailable" : "ok", metrics: { followers, posts }, fields }
 }
 
+/** Accounts signed in directly on Instagram keep their 60 day token alive here. */
+async function syncInstagramDirect(a: any): Promise<Result> {
+  let token: string = a.accessToken
+  let fields: Record<string, string | null> | undefined
+  if (Date.now() - (Date.parse(a.tokenRefreshedAt || "") || 0) > 7 * 86400000) {
+    const res = await http(`${IG_GRAPH}/refresh_access_token?grant_type=ig_refresh_token&access_token=${token}`)
+    const data = res.ok ? await res.json() : null
+    if (data?.access_token) {
+      token = data.access_token
+      fields = {
+        accessToken: token,
+        tokenRefreshedAt: new Date().toISOString(),
+        expiresAt: data.expires_in ? new Date(Date.now() + data.expires_in * 1000).toISOString() : null,
+      }
+    }
+  }
+  const res = await http(`${IG_GRAPH}/me?fields=followers_count,media_count&access_token=${token}`)
+  if (!res.ok) return { ...failed(res.status), fields }
+  const body = await res.json()
+  const d = body?.data?.[0] || body
+  return { status: "ok", metrics: { followers: num(d.followers_count), posts: num(d.media_count) }, fields }
+}
+
 async function syncInstagram(a: any): Promise<Result> {
+  if (a.loginType === "instagram") return syncInstagramDirect(a)
   if (!a.id) return { status: "reconnect" }
   const query = `fields=followers_count,media_count&access_token=${a.accessToken}`
   let res = await http(`https://graph.facebook.com/v${config.instagram.apiVersion}/${a.id}?${query}`)

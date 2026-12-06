@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { isPlatformConfigured, config } from "@/lib/config"
 import { cookies } from "next/headers"
+import { instagramLoginEnabled, instagramLoginUrl } from "@/lib/instagram-login"
 import { oauthHelpers, instagramOAuth } from "@/lib/oauth-utils"
 
 export async function GET(request: NextRequest) {
@@ -40,7 +41,9 @@ export async function GET(request: NextRequest) {
     const redirectUri = config.instagram.redirectUri
 
     // Build Instagram OAuth URL from shared helper to keep endpoint/scope consistent.
-    const instagramAuthUrl = instagramOAuth.getAuthUrl(state, redirectUri)
+    const instagramAuthUrl = instagramLoginEnabled()
+      ? instagramLoginUrl(state, redirectUri)
+      : instagramOAuth.getAuthUrl(state, redirectUri)
 
     // Lightweight runtime check to validate production env values quickly.
     if (request.nextUrl.searchParams.get("debug") === "1") {

@@ -89,6 +89,16 @@ const SidebarProvider = React.forwardRef<
       [setOpenProp, open]
     )
 
+    // If the screen grows past the drawer breakpoint while the drawer is open,
+    // close it and release the page lock Radix leaves behind, or nothing is clickable.
+    React.useEffect(() => {
+      if (!isMobile) {
+        setOpenMobile(false)
+        document.body.style.removeProperty("pointer-events")
+        document.body.removeAttribute("data-scroll-locked")
+      }
+    }, [isMobile])
+
     // Helper to toggle the sidebar.
     const toggleSidebar = React.useCallback(() => {
       return isMobile
@@ -215,7 +225,7 @@ const Sidebar = React.forwardRef<
     return (
       <div
         ref={ref}
-        className="group peer hidden md:block text-sidebar-foreground"
+        className="group peer hidden lg:block text-sidebar-foreground"
         data-state={state}
         data-collapsible={state === "collapsed" ? collapsible : ""}
         data-variant={variant}
@@ -234,7 +244,7 @@ const Sidebar = React.forwardRef<
         />
         <div
           className={cn(
-            "duration-200 fixed inset-y-0 z-10 hidden h-svh w-[--sidebar-width] transition-[left,right,width] ease-linear md:flex",
+            "duration-200 fixed inset-y-0 z-10 hidden h-svh w-[--sidebar-width] transition-[left,right,width] ease-linear lg:flex",
             side === "left"
               ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
               : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",

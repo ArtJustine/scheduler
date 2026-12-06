@@ -2,6 +2,7 @@ import { FloatingIcon } from "@/components/landing/floating-icon"
 import { Button } from "@/components/ui/button"
 import { Calendar, Zap, ThumbsUp, Instagram, Youtube, Video, ArrowRight, Star, CheckCircle2, QrCode, Globe, Clock, Layers, ShieldCheck, Mail, Edit3, BarChart3, Facebook, Twitter, Linkedin, Play, LayoutDashboard } from "lucide-react"
 import Link from "next/link"
+import Image from "next/image"
 
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
@@ -233,6 +234,28 @@ export default function Home() {
                 </Button>
               </Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* See it in action */}
+      <section className="w-full py-20 md:py-28 bg-background border-t border-border/50">
+        <div className="container px-6">
+          <div className="text-center mb-10 space-y-3">
+            <h2 className="text-3xl md:text-5xl font-bold font-heading">See it in action</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              This is the analytics page, with real numbers from my own accounts. All of your connected accounts in one view.
+            </p>
+          </div>
+          <div className="max-w-5xl mx-auto rounded-2xl overflow-hidden border border-border shadow-2xl">
+            <Image
+              src="/screenshots/analytics.webp"
+              alt="Chiyu analytics page showing followers, posts and views across connected accounts"
+              width={1470}
+              height={739}
+              sizes="(min-width: 1024px) 1024px, 100vw"
+              className="w-full h-auto"
+            />
           </div>
         </div>
       </section>

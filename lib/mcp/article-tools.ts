@@ -1,7 +1,7 @@
 import { z } from "zod"
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { adminDb } from "@/lib/firebase-admin"
-import { SITES, SITE_IDS, FEWMACSLATR_CATEGORIES, FYXX_IMAGE_HOST, FYXX_DEFAULT_IMAGE, type SiteId } from "@/lib/articles/sites"
+import { SITES, SITE_IDS, FEWMACSLATR_CATEGORIES, FYXX_IMAGE_HOST, FYXX_DEFAULT_IMAGE, SMARTERHOME_DEFAULT_IMAGE, type SiteId } from "@/lib/articles/sites"
 import { resolveWorkspace } from "@/lib/mcp/workspace"
 import { isSiteConnected, setSiteConnected } from "@/lib/articles/websites"
 
@@ -54,6 +54,13 @@ function problems(site: SiteId, a: { title: string; description: string; body: s
       return `Fyxx only shows images from ${FYXX_IMAGE_HOST}. Use an Unsplash image link, or leave image out for the default.`
     }
   }
+  if (site === "smarterhomeph" && a.image) {
+    try {
+      if (new URL(a.image).protocol !== "https:") throw new Error()
+    } catch {
+      return "image must be an https link, or leave it out for the default."
+    }
+  }
   return null
 }
 
@@ -101,7 +108,7 @@ export function registerArticleTools(server: McpServer) {
             site: id,
             name: SITES[id].name,
             connected: isSiteConnected(ws, id),
-            needs: id === "fewmacslatr" ? `category (${FEWMACSLATR_CATEGORIES.join(", ")}), keywords, excerpt, type (News or Explainer)` : id === "fyxx" ? `title, description, body. Optional: category (free text), image (an images.unsplash.com link)` : "title, description, body",
+            needs: id === "fewmacslatr" ? `category (${FEWMACSLATR_CATEGORIES.join(", ")}), keywords, excerpt, type (News or Explainer)` : id === "fyxx" ? `title, description, body. Optional: category (free text), image (an images.unsplash.com link)` : id === "smarterhomeph" ? `title, description, body. Optional: category (free text), image (any https image link)` : "title, description, body",
           })),
         })
       } catch (e: any) {
@@ -148,7 +155,7 @@ export function registerArticleTools(server: McpServer) {
         scheduledFor: z.string().describe("ISO date and time with time zone, at least 5 minutes from now."),
         keywords: z.array(z.string()).max(10).default([]),
         category: z.string().optional().describe("Few Macs Latr needs one of its fixed categories. Fyxx takes free text, like Home Improvement."),
-        image: z.string().url().optional().describe("Fyxx only. An images.unsplash.com link. Leave out for the default."),
+        image: z.string().url().optional().describe("Fyxx and Smarter Home PH only. Fyxx needs an images.unsplash.com link, Smarter Home PH takes any https image link. Leave out for the default."),
         type: z.enum(["News", "Explainer"]).optional().describe("Few Macs Latr only."),
         author: z.string().max(60).default("Art Gonzales"),
       },
@@ -184,7 +191,7 @@ export function registerArticleTools(server: McpServer) {
           body: args.body,
           keywords: args.keywords,
           category: args.category || null,
-          image: args.site === "fyxx" ? args.image || FYXX_DEFAULT_IMAGE : null,
+          image: args.site === "fyxx" ? args.image || FYXX_DEFAULT_IMAGE : args.site === "smarterhomeph" ? args.image || SMARTERHOME_DEFAULT_IMAGE : null,
           type: args.type || "Explainer",
           author: args.author,
           scheduledFor: new Date(args.scheduledFor).toISOString(),

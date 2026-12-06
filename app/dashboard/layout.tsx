@@ -4,6 +4,7 @@ import { DashboardSidebar } from "@/components/dashboard/sidebar-fixed"
 import { AuthProvider } from "@/lib/auth-provider"
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { PageTitle } from "@/components/dashboard/page-title"
+import { DuePostRunner } from "@/components/dashboard/due-post-runner"
 import { TourInitializer } from "@/components/dashboard/tour-initializer"
 
 export const dynamic = 'force-dynamic'
@@ -21,6 +22,7 @@ export default function DashboardLayout({
 
   return (
     <AuthProvider>
+      <DuePostRunner />
       <SidebarProvider defaultOpen={true}>
         <div className="min-h-screen flex w-full bg-background text-foreground font-sans">
           <DashboardSidebar />

@@ -68,6 +68,7 @@ import {
 import { Progress } from "@/components/ui/progress"
 import { registerMediaMetadata, getMediaLibrary } from "@/lib/firebase/media"
 import { firebaseStorage } from "@/lib/firebase-client"
+import { authFetch } from "@/lib/auth-fetch"
 import { ref, getDownloadURL, uploadString, uploadBytes, uploadBytesResumable } from "firebase/storage"
 import type { MediaItem } from "@/types/media"
 import { useToast } from "@/hooks/use-toast"
@@ -91,6 +92,7 @@ export default function CreatePostPage() {
     return format(now, "HH:mm")
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [postedNow, setPostedNow] = useState(false)
   const [isUploadingMedia, setIsUploadingMedia] = useState(false)
   const [mediaUploadProgress, setMediaUploadProgress] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
@@ -595,8 +597,7 @@ export default function CreatePostPage() {
     return guidelines
   }
 
-  const handleSubmit = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault()
+  const handleSubmit = async (postNow = false) => {
     if (!user) return
 
     setIsSubmitting(true)
@@ -661,7 +662,7 @@ export default function CreatePostPage() {
         thumbnailUrl,
         scheduledFor: (() => {
           try {
-            if (!scheduledDate) return new Date().toISOString()
+            if (postNow || !scheduledDate) return new Date().toISOString()
             const [hours, minutes] = (scheduledTime || "09:00").split(":").map(Number)
             if (isNaN(hours) || isNaN(minutes)) return new Date().toISOString()
 
@@ -722,7 +723,16 @@ export default function CreatePostPage() {
       }
 
       console.log("Submitting post data:", postData)
-      await createPost(postData)
+      const postId = await createPost(postData)
+      if (postNow) {
+        const res = await authFetch(`/api/posts/${postId}/publish`, { method: "POST" })
+        const result = await res.json().catch(() => ({}))
+        // 409 means the timer picked it up first, so it is already on its way
+        if (!result.success && res.status !== 409) {
+          throw new Error(`${result.partial ? "Some platforms failed" : "Not posted"}: ${result.message || result.error || "please check the calendar."} It is saved in your calendar.`)
+        }
+      }
+      setPostedNow(postNow)
       setSuccess(true)
       window.scrollTo({ top: 0, behavior: "smooth" })
 
@@ -1242,9 +1252,9 @@ export default function CreatePostPage() {
                     </svg>
                   </div>
                   <div>
-                    <AlertTitle className="text-green-900 font-bold">Post Scheduled Successfully!</AlertTitle>
+                    <AlertTitle className="text-green-900 font-bold">{postedNow ? "Posted!" : "Post Scheduled Successfully!"}</AlertTitle>
                     <AlertDescription className="text-green-700">
-                      Your post has been added to the calendar. Redirecting to calendar...
+                      {postedNow ? "Your post was sent. Redirecting to calendar..." : "Your post has been added to the calendar. Redirecting to calendar..."}
                     </AlertDescription>
                   </div>
                 </div>
@@ -1929,13 +1939,13 @@ export default function CreatePostPage() {
 
           <Button
             className="w-full h-11 text-base font-bold shadow-lg rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98] gap-3"
-            onClick={() => handleSubmit()}
+            onClick={() => handleSubmit(false)}
             disabled={isSubmitting || isUploadingMedia || !content || selectedPlatforms.length === 0}
           >
             {isSubmitting ? (
               <>
                 <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent mr-2"></div>
-                Scheduling...
+                Working...
               </>
             ) : isUploadingMedia ? (
               <>
@@ -1954,6 +1964,16 @@ export default function CreatePostPage() {
                 Schedule Post
               </>
             )}
+          </Button>
+
+          <Button
+            variant="outline"
+            className="w-full h-11 text-base font-bold rounded-xl"
+            onClick={() => handleSubmit(true)}
+            disabled={isSubmitting || isUploadingMedia || !content || selectedPlatforms.length === 0}
+          >
+            <Send className="h-4 w-4 mr-2" />
+            Post Now
           </Button>
 
           {

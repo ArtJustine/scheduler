@@ -116,14 +116,14 @@ export function MediaGrid({ items, onDelete, onDeleteMultiple }: MediaGridProps)
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between bg-muted/30 p-2 rounded-lg border">
-        <div className="flex items-center gap-2 px-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-muted/30 p-2 rounded-lg border">
+        <div className="flex items-center gap-1 px-1 sm:gap-2 sm:px-2">
           {isSelectionMode ? (
             <>
               <Button variant="ghost" size="sm" onClick={selectAll} className="text-xs h-8">
                 {selectedIds.size === items.length ? "Deselect All" : "Select All"}
               </Button>
-              <span className="text-xs text-muted-foreground ml-2">
+              <span className="text-xs text-muted-foreground ml-1 whitespace-nowrap sm:ml-2">
                 {selectedIds.size} selected
               </span>
             </>
@@ -131,18 +131,18 @@ export function MediaGrid({ items, onDelete, onDeleteMultiple }: MediaGridProps)
             <span className="text-sm font-medium">Media Files</span>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           {isSelectionMode ? (
             <>
               <Button 
                 variant="destructive" 
                 size="sm" 
-                className="h-8 gap-2" 
+                className="h-8 gap-1.5 px-2 text-xs sm:gap-2 sm:px-3 sm:text-sm" 
                 onClick={handleDeleteMultipleClick}
                 disabled={selectedIds.size === 0}
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                Delete Selected
+                Delete
               </Button>
               <Button variant="ghost" size="sm" className="h-8" onClick={toggleSelectionMode}>
                 Cancel

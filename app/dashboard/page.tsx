@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic'
 
 import { useEffect, useState } from "react"
 import { AnalyticsView } from "@/components/dashboard/analytics-view"
-import { postHasPlatform, recentActivity, upcomingPosts, platformName } from "@/lib/metrics"
+import { postHasPlatform, recentActivity, upcomingPosts, platformName, statusLabel } from "@/lib/metrics"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
@@ -246,8 +246,8 @@ function DashboardContent() {
                             {platformName(post.platform || "multiple")} · {new Date(post.publishedAt || post.scheduledFor).toLocaleDateString()}
                           </p>
                         </div>
-                        <span className={`text-xs font-medium capitalize ${post.status === "failed" ? "text-red-600" : "text-primary"}`}>
-                          {post.status}
+                        <span className={`text-xs font-medium capitalize ${["failed", "did not finish"].includes(statusLabel(post)) ? "text-red-600" : "text-primary"}`}>
+                          {statusLabel(post)}
                         </span>
                       </button>
                     ))

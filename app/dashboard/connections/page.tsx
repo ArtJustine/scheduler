@@ -8,6 +8,7 @@ import { Info, CheckCircle, XCircle, AlertCircle } from "lucide-react"
 import { SocialConnect } from "@/components/dashboard/social-connect"
 import { useToast } from "@/components/ui/use-toast"
 type SocialAccount = {
+  needsReconnect?: boolean
   id: string
   platform: string
   username: string
@@ -45,6 +46,7 @@ export default function ConnectionsPage() {
               username: data.username || `${plat.charAt(0).toUpperCase() + plat.slice(1)} User`,
               connected: true,
               profileImage: data.profileImage,
+              needsReconnect: data.syncStatus === "reconnect",
             })
           }
         })

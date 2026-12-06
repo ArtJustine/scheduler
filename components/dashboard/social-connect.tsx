@@ -24,6 +24,7 @@ interface SocialConnectProps {
     username: string
     connected: boolean
     profileImage?: string
+    needsReconnect?: boolean
   }[]
   onConnect?: (platform: string) => void
   onDisconnect?: (platform: string) => void
@@ -182,12 +183,10 @@ export function SocialConnect({ connectedAccounts = [], onConnect, onDisconnect 
         )
         const isConnected = !!connectedAccount?.connected
 
-        // Debug logging
-        console.log(`Platform: ${platform.name}, Connected Account:`, connectedAccount, `Is Connected: ${isConnected}`)
-        console.log(`All connected accounts:`, connectedAccounts)
+        const needsReconnect = isConnected && !!connectedAccount?.needsReconnect
 
         return (
-          <Card key={platform.name} className={isConnected ? "border-primary border-2 shadow-sm" : ""}>
+          <Card key={platform.name} className={needsReconnect ? "border-amber-500 border-2" : isConnected ? "border-primary border-2 shadow-sm" : ""}>
             <CardHeader>
               <div className="flex items-start gap-3">
                 {isConnected && connectedAccount?.profileImage ? (
@@ -210,7 +209,10 @@ export function SocialConnect({ connectedAccounts = [], onConnect, onDisconnect 
                 <div className="flex flex-col flex-1">
                   <div className="flex items-center gap-2">
                     <CardTitle className="text-lg">{platform.name}</CardTitle>
-                    {isConnected && (
+                    {needsReconnect && (
+                      <Badge className="bg-amber-500 text-black border-0">Reconnect needed</Badge>
+                    )}
+                    {isConnected && !needsReconnect && (
                       <Badge className="bg-primary text-primary-foreground gap-1 border-0">
                         <CheckCircle2 className="h-3 w-3" />
                         Connected
@@ -232,6 +234,11 @@ export function SocialConnect({ connectedAccounts = [], onConnect, onDisconnect 
               <CardDescription className="mt-2">{platform.description}</CardDescription>
             </CardHeader>
             <CardContent>
+              {needsReconnect && (
+                <p className="text-sm text-amber-600 dark:text-amber-400">
+                  The sign-in expired. Tap Reconnect to get fresh numbers and keep posting.
+                </p>
+              )}
               {platform.disabled && (
                 <div className="flex items-center gap-2 text-sm text-amber-600">
                   <AlertCircle className="h-4 w-4" />
@@ -239,7 +246,12 @@ export function SocialConnect({ connectedAccounts = [], onConnect, onDisconnect 
                 </div>
               )}
             </CardContent>
-            <CardFooter>
+            <CardFooter className="gap-2 flex-wrap">
+              {needsReconnect && (
+                <Button onClick={() => handleConnect(platform.name)} disabled={isConnecting === platform.name}>
+                  {isConnecting === platform.name ? "Connecting..." : "Reconnect"}
+                </Button>
+              )}
               {isConnected ? (
                 <AlertDialog>
                   <AlertDialogTrigger asChild>

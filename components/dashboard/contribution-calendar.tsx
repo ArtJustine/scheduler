@@ -6,6 +6,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useState, useEffect } from "react"
 import { getPostStatsForHeatmap } from "@/lib/firebase/posts"
+import { useAuth } from "@/lib/auth-provider"
 import { Loader2 } from "lucide-react"
 
 interface ContributionDay {
@@ -17,6 +18,7 @@ interface ContributionDay {
 const BRAND_COLOR = "#72A5EE"
 
 export function ContributionCalendar() {
+    const { user } = useAuth()
     const currentYear = new Date().getFullYear()
     const [selectedYear, setSelectedYear] = useState(currentYear)
     const [realData, setRealData] = useState<ContributionDay[]>([])
@@ -24,10 +26,13 @@ export function ContributionCalendar() {
 
     useEffect(() => {
         const loadStats = async () => {
+            if (!user) return
             setIsLoading(true)
             try {
-                const stats = await getPostStatsForHeatmap(selectedYear)
-                setRealData(stats || [])
+                // The current view is the last 12 months, so it also needs last year.
+                const years = selectedYear === currentYear ? [currentYear - 1, currentYear] : [selectedYear]
+                const stats = await Promise.all(years.map((y) => getPostStatsForHeatmap(y, user.uid)))
+                setRealData(stats.flat())
             } catch (error) {
                 console.error("Error loading heatmap data:", error)
                 setRealData([])
@@ -36,7 +41,7 @@ export function ContributionCalendar() {
             }
         }
         loadStats()
-    }, [selectedYear])
+    }, [selectedYear, currentYear, user])
 
     const data = useMemo(() => {
         // Base structure for the year

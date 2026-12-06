@@ -45,7 +45,10 @@ export function syncLabel(account: any): string {
   const when = account.updatedAt
     ? new Date(account.updatedAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
     : "never"
-  if (account.syncStatus === "reconnect") return `Reconnect needed. Last good data: ${when}`
+  if (account.syncStatus === "reconnect") {
+    const hasData = ["followers", "posts", "views", "likes"].some((m) => Number(account[m]) > 0)
+    return hasData ? `Reconnect needed. Last good data: ${when}` : "Reconnect needed to show your numbers."
+  }
   if (account.syncStatus === "unavailable") return `Platform did not share all data. Last update: ${when}`
   return `Updated ${when}`
 }
@@ -53,6 +56,13 @@ export function syncLabel(account: any): string {
 export const postHasPlatform = (post: PostType, platform: string) => {
   const target = platform.toLowerCase()
   return post.platform?.toLowerCase() === target || !!post.platforms?.some((p) => p.toLowerCase() === target)
+}
+
+/** A post left in "publishing" for over an hour is not going to finish. */
+export function statusLabel(post: any): string {
+  if (post.status !== "publishing") return post.status
+  const since = Date.parse(post.updatedAt || post.scheduledFor) || 0
+  return Date.now() - since > 3600000 ? "did not finish" : "publishing"
 }
 
 export const upcomingPosts = (posts: PostType[]) =>

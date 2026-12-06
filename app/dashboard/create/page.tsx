@@ -759,6 +759,12 @@ export default function CreatePostPage() {
       <div className="grid grid-cols-1 lg:grid-cols-[1fr,400px] gap-6">
         {/* Left Column - Main Content */}
         <div className="space-y-6">
+          {!isLoading && connectedPlatforms.length === 0 && (
+            <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+              No accounts connected yet. Tap the + button to connect one, then you can schedule your post.
+            </p>
+          )}
+
           {/* Platform Selection */}
           <div className="flex items-center gap-3">
             {connectedPlatforms.map((platform) => (

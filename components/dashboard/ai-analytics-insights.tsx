@@ -82,7 +82,7 @@ export function AIAnalyticsInsights({ stats, platform }: AIAnalyticsInsightsProp
           <Sparkles className="h-8 w-8 text-muted-foreground mb-4 opacity-20" />
           <h3 className="font-semibold text-muted-foreground">AI Intelligence</h3>
           <p className="text-sm text-muted-foreground mb-4">
-            Connect more data to unlock personalized AI insights.
+            AI insights are not available right now. Your numbers above are not affected.
           </p>
           <Button variant="outline" size="sm" onClick={fetchInsights} disabled={loading}>
             <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />

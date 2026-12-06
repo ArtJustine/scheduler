@@ -5,6 +5,16 @@ const nextConfig = {
     // Do not allow production builds with type errors
     ignoreBuildErrors: false,
   },
+  // 301 for blog posts whose slug changed
+  async redirects() {
+    return [
+      {
+        source: '/blog/my-facebook-group-was-dying-then-i-stopped-being-the-expert',
+        destination: '/blog/facebook-group-engagement-stop-being-the-expert',
+        permanent: true,
+      },
+    ]
+  },
   // Add conservative security headers
   async headers() {
     return [

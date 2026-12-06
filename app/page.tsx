@@ -1,39 +1,10 @@
-"use client"
-export const dynamic = "force-dynamic"
-
-import { useState, useEffect } from "react"
+import { FloatingIcon } from "@/components/landing/floating-icon"
 import { Button } from "@/components/ui/button"
 import { Calendar, Zap, ThumbsUp, Instagram, Youtube, Video, ArrowRight, Star, CheckCircle2, QrCode, Globe, Clock, Layers, ShieldCheck, Mail, Edit3, BarChart3, Facebook, Twitter, Linkedin, Play, LayoutDashboard } from "lucide-react"
 import Link from "next/link"
-import { ModeToggle } from "@/components/mode-toggle"
 
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
-import { cn } from "@/lib/utils"
-
-function FloatingIcon({ children, className, initialPos }: { children: React.ReactNode, className?: string, initialPos: { top?: string, left?: string, right?: string, bottom?: string } }) {
-  const [pos, setPos] = useState(initialPos)
-
-  const handleInteraction = () => {
-    const randomTop = Math.floor(Math.random() * 70) + 5 + "%"
-    const randomLeft = Math.floor(Math.random() * 70) + 5 + "%"
-    setPos({ top: randomTop, left: randomLeft, right: "auto", bottom: "auto" })
-  }
-
-  return (
-    <div
-      className={cn(
-        "absolute transition-all duration-1000 ease-in-out pointer-events-auto cursor-help",
-        className
-      )}
-      style={pos}
-      onMouseEnter={handleInteraction}
-      onClick={handleInteraction}
-    >
-      {children}
-    </div>
-  )
-}
 
 export default function Home() {
   return (

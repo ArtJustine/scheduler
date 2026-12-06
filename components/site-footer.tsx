@@ -11,12 +11,12 @@ export function SiteFooter() {
                     <div className="flex flex-col items-center md:items-start space-y-4">
                         <Link href="/" className="flex items-center">
                             <img
-                                src="/logo-light.png"
+                                src="/logo-light.webp"
                                 alt="Chiyu"
                                 className="h-8 w-8 object-contain dark:hidden"
                             />
                             <img
-                                src="/logo-dark.png"
+                                src="/logo-dark.webp"
                                 alt="Chiyu"
                                 className="h-8 w-8 object-contain hidden dark:block"
                             />
@@ -52,22 +52,22 @@ export function SiteFooter() {
                     <div className="flex items-center space-x-6">
                         <Link href="https://instagram.com" target="_blank" className="text-muted-foreground hover:text-foreground transition-all hover:scale-110">
                             <div className="bg-white p-1 rounded-full shadow-sm border border-gray-100 flex items-center justify-center">
-                                <img src="/instagram.webp" alt="Instagram" className="h-4 w-4 object-contain" />
+                                <img src="/instagram.webp" alt="Instagram" loading="lazy" decoding="async" className="h-4 w-4 object-contain" />
                             </div>
                         </Link>
                         <Link href="https://x.com" target="_blank" className="text-muted-foreground hover:text-foreground transition-all hover:scale-110">
                             <div className="bg-white p-1 rounded-full shadow-sm border border-gray-100 flex items-center justify-center">
-                                <img src="/x.webp" alt="X" className="h-4 w-4 object-contain" />
+                                <img src="/x.webp" alt="X" loading="lazy" decoding="async" className="h-4 w-4 object-contain" />
                             </div>
                         </Link>
                         <Link href="https://youtube.com" target="_blank" className="text-muted-foreground hover:text-foreground transition-all hover:scale-110">
                             <div className="bg-white p-1 rounded-full shadow-sm border border-gray-100 flex items-center justify-center">
-                                <img src="/youtube.webp" alt="YouTube" className="h-4 w-4 object-contain" />
+                                <img src="/youtube.webp" alt="YouTube" loading="lazy" decoding="async" className="h-4 w-4 object-contain" />
                             </div>
                         </Link>
                         <Link href="https://linkedin.com" target="_blank" className="text-muted-foreground hover:text-foreground transition-all hover:scale-110">
                             <div className="bg-white p-1 rounded-full shadow-sm border border-gray-100 flex items-center justify-center">
-                                <img src="/linkedin.webp" alt="LinkedIn" className="h-4 w-4 object-contain" />
+                                <img src="/linkedin.webp" alt="LinkedIn" loading="lazy" decoding="async" className="h-4 w-4 object-contain" />
                             </div>
                         </Link>
                     </div>

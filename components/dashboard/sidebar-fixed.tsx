@@ -298,12 +298,12 @@ export function DashboardSidebar() {
           {mounted ? (
             <>
               <img
-                src="/logo-light.png"
+                src="/logo-light.webp"
                 alt="Chiyu"
                 className="h-10 w-10 object-contain dark:hidden"
               />
               <img
-                src="/logo-dark.png"
+                src="/logo-dark.webp"
                 alt="Chiyu"
                 className="h-10 w-10 object-contain hidden dark:block"
               />

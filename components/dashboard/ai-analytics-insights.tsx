@@ -1,5 +1,6 @@
 "use client"
 
+import { authFetch } from "@/lib/auth-fetch"
 import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Sparkles, TrendingUp, AlertCircle, Info, RefreshCw } from "lucide-react"
@@ -28,7 +29,7 @@ export function AIAnalyticsInsights({ stats, platform }: AIAnalyticsInsightsProp
     setLoading(true)
     setError(null)
     try {
-      const response = await fetch("/api/analytics/insights", {
+      const response = await authFetch("/api/analytics/insights", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ stats, platform })

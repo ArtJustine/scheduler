@@ -42,7 +42,7 @@ export async function getUserStats(timeframe: string = "month") {
     const socialPosts = socialPostsSnapshot.data().count
 
     // Query for all blog posts
-    const blogPostsQuery = query(collection(db, "blog_posts"))
+    const blogPostsQuery = query(collection(db, "blog_posts"), where("status", "==", "published"))
     const blogPostsSnapshot = await getCountFromServer(blogPostsQuery)
     const totalBlogPosts = blogPostsSnapshot.data().count
 

@@ -2,34 +2,93 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Allow anyone to write to the waitlist collection (for signup form)
-    // But only allow reads for authenticated users
-    match /waitlist/{document} {
-      allow create: if true; // Anyone can add to waitlist
-      allow read: if request.auth != null; // Only authenticated users can read
-      allow update, delete: if false; // No updates or deletes from client
+
+    function signedIn() { return request.auth != null; }
+    function isUser(uid) { return signedIn() && request.auth.uid == uid; }
+    // Add admins by creating admins/{uid} in the Firebase console
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
-    
-    // Blog posts and categories - Publicly readable, but only admins can write
-    match /blog_posts/{document} {
-      allow read: if true;
-      allow write: if request.auth != null; // In production, refine this to admin only
+    function isMember(workspaceId) {
+      return signedIn() &&
+        request.auth.uid in get(/databases/$(database)/documents/workspaces/$(workspaceId)).data.memberIds;
     }
-    
-    match /blog_categories/{document} {
-      allow read: if true;
-      allow write: if request.auth != null;
-    }
-    
-    match /bio_profiles/{document} {
-      allow read: if true;
-      allow write: if request.auth != null;
+    function ownsDoc() { return signedIn() && resource.data.userId == request.auth.uid; }
+    function createsOwnDoc() { return signedIn() && request.resource.data.userId == request.auth.uid; }
+    function keepsOwner() { return request.resource.data.userId == resource.data.userId; }
+
+    match /admins/{uid} {
+      allow get: if isUser(uid);
+      allow write: if false;
     }
 
-    // Protect all other collections - require authentication
-    match /{document=**} {
-      allow read, write: if request.auth != null;
+    match /users/{uid} {
+      allow read, write: if isUser(uid);
     }
+
+    match /workspaces/{workspaceId} {
+      allow get: if signedIn() && (resource == null || request.auth.uid in resource.data.memberIds);
+      allow list: if signedIn() && request.auth.uid in resource.data.memberIds;
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid
+                    && request.auth.uid in request.resource.data.memberIds;
+      allow update: if signedIn() && request.auth.uid in resource.data.memberIds
+                    && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /posts/{postId} {
+      allow get: if signedIn() && (resource == null || ownsDoc() || isMember(resource.data.workspaceId));
+      allow list: if ownsDoc() || isMember(resource.data.workspaceId);
+      allow create: if createsOwnDoc() && isMember(request.resource.data.workspaceId);
+      allow update: if ownsDoc() && keepsOwner() && isMember(request.resource.data.workspaceId);
+      allow delete: if ownsDoc();
+    }
+
+    match /media/{id} {
+      allow read, delete: if ownsDoc();
+      allow create: if createsOwnDoc();
+      allow update: if ownsDoc() && keepsOwner();
+    }
+    match /captionTemplates/{id} {
+      allow read, delete: if ownsDoc();
+      allow create: if createsOwnDoc();
+      allow update: if ownsDoc() && keepsOwner();
+    }
+    match /hashtagGroups/{id} {
+      allow read, delete: if ownsDoc();
+      allow create: if createsOwnDoc();
+      allow update: if ownsDoc() && keepsOwner();
+    }
+
+    match /trends/{uid} {
+      allow read: if isUser(uid);
+      allow write: if false; // server only
+    }
+
+    match /bio_profiles/{uid} {
+      allow read: if true;
+      allow write: if isUser(uid);
+    }
+
+    match /blog_posts/{id} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /blog_categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /waitlist/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if false; // goes through /api/waitlist
+    }
+
+    match /help_requests/{id} {
+      allow create: if signedIn();
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Everything else is denied by default
   }
 }

@@ -1,34 +1,28 @@
 import { NextRequest, NextResponse } from "next/server"
+import { Timestamp } from "firebase-admin/firestore"
+import { adminDb } from "@/lib/firebase-admin"
 
-// Simple in-memory storage for development
-// In production, this will use Firestore via the client-side
-const waitlistEmails: Array<{ email: string; createdAt: string }> = []
+export const dynamic = "force-dynamic"
 
 export async function POST(request: NextRequest) {
-    try {
-        const body = await request.json()
-        const { email } = body
+  try {
+    const body = await request.json().catch(() => null)
+    const email = typeof body?.email === "string" ? body.email.toLowerCase().trim() : ""
 
-        if (!email) {
-            return NextResponse.json({ success: false, message: "Email is required" }, { status: 400 })
-        }
-
-        // Validate email format
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-        if (!emailRegex.test(email)) {
-            return NextResponse.json({ success: false, message: "Invalid email format" }, { status: 400 })
-        }
-
-        // For now, we'll use a simpler approach - save to Firestore from client-side
-        // This API route just validates and returns success
-        // The actual saving will happen via client-side Firebase
-
-        return NextResponse.json(
-            { success: true, message: "Successfully added to waitlist" },
-            { status: 200 }
-        )
-    } catch (error: any) {
-        console.error("Waitlist API error:", error)
-        return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 })
+    if (email.length > 254 || !/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(email)) {
+      return NextResponse.json({ success: false, message: "Please enter a valid email" }, { status: 400 })
     }
+
+    const waitlist = adminDb.collection("waitlist")
+    const existing = await waitlist.where("email", "==", email).limit(1).get()
+    if (!existing.empty) {
+      return NextResponse.json({ success: false, message: "This email is already on the waitlist" }, { status: 409 })
+    }
+
+    await waitlist.doc(email).set({ email, createdAt: Timestamp.now(), status: "pending" })
+    return NextResponse.json({ success: true, message: "Successfully added to waitlist" })
+  } catch (error) {
+    console.error("Waitlist API error:", error)
+    return NextResponse.json({ success: false, message: "Failed to add to waitlist. Please try again." }, { status: 500 })
+  }
 }

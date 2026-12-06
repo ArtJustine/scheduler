@@ -140,8 +140,8 @@ export function SiteHeader() {
                             <Link href="/dashboard" className={`text-sm font-medium transition-colors hover:text-foreground ${pathname === '/dashboard' ? 'text-foreground' : 'text-muted-foreground'}`}>
                                 Overview
                             </Link>
-                            <Link href="/dashboard/posts" className={`text-sm font-medium transition-colors hover:text-foreground ${pathname === '/dashboard/posts' ? 'text-foreground' : 'text-muted-foreground'}`}>
-                                Posts
+                            <Link href="/dashboard/calendar" className={`text-sm font-medium transition-colors hover:text-foreground ${pathname === '/dashboard/calendar' ? 'text-foreground' : 'text-muted-foreground'}`}>
+                                Calendar
                             </Link>
                             <Link href="/dashboard/analytics" className={`text-sm font-medium transition-colors hover:text-foreground ${pathname === '/dashboard/analytics' ? 'text-foreground' : 'text-muted-foreground'}`}>
                                 Analytics
@@ -218,8 +218,8 @@ export function SiteHeader() {
                                                     <Link href="/dashboard" className={`text-xl font-semibold transition-colors ${pathname === '/dashboard' ? 'text-primary' : 'hover:text-primary'}`}>
                                                         Overview
                                                     </Link>
-                                                    <Link href="/dashboard/posts" className={`text-xl font-semibold transition-colors ${pathname === '/dashboard/posts' ? 'text-primary' : 'hover:text-primary'}`}>
-                                                        Posts
+                                                    <Link href="/dashboard/calendar" className={`text-xl font-semibold transition-colors ${pathname === '/dashboard/calendar' ? 'text-primary' : 'hover:text-primary'}`}>
+                                                        Calendar
                                                     </Link>
                                                     <Link href="/dashboard/analytics" className={`text-xl font-semibold transition-colors ${pathname === '/dashboard/analytics' ? 'text-primary' : 'hover:text-primary'}`}>
                                                         Analytics

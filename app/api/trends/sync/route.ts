@@ -1,3 +1,4 @@
+import { getAuthedUser } from "@/lib/server-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { GoogleGenerativeAI } from "@google/generative-ai"
 import { adminDb } from "@/lib/firebase-admin"
@@ -11,9 +12,16 @@ export async function GET(req: NextRequest) {
   const userIdParam = searchParams.get("userId")
   const authHeader = req.headers.get("authorization")
   
-  // Verify cron secret if provided and not a specific user request
-  if (!userIdParam && config.app.environment === "production" && 
-      authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  // A single-user sync needs that user's login. A batch sync needs the cron secret.
+  if (userIdParam) {
+    const user = await getAuthedUser(req)
+    if (!user || (user.uid !== userIdParam && !user.isAdmin)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+  } else if (
+    config.app.environment === "production" &&
+    (!config.app.cronSecret || authHeader !== `Bearer ${config.app.cronSecret}`)
+  ) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 

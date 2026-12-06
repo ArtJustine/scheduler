@@ -1,5 +1,6 @@
 "use client"
 
+import { authFetch } from "@/lib/auth-fetch"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/lib/auth-provider"
@@ -98,7 +99,7 @@ export default function TrendsPage() {
     try {
       // In a real app, you might call your API route
       // Here we'll call the sync logic directly or via fetch to our internal API
-      const response = await fetch(`/api/trends/sync?userId=${user.uid}`, {
+      const response = await authFetch(`/api/trends/sync?userId=${user.uid}`, {
         method: "GET",
       })
 

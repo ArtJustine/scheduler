@@ -1,4 +1,4 @@
-import { collection, addDoc, getDocs, query, where, deleteDoc, doc, Timestamp, orderBy } from "firebase/firestore"
+import { collection, addDoc, getDocs, query, where, deleteDoc, doc, getDoc, Timestamp, orderBy } from "firebase/firestore"
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage"
 import { firebaseDb as db, firebaseStorage as storage, firebaseAuth as auth } from "@/lib/firebase-client"
 import type { MediaItem } from "@/types/media"
@@ -108,11 +108,11 @@ export async function deleteMediaFromLibrary(id: string) {
 
   try {
     const docRef = doc(db, "media", id)
-    const docSnap = await getDocs(query(collection(db, "media"), where("__name__", "==", id)))
+    const docSnap = await getDoc(docRef)
 
-    if (docSnap.empty) throw new Error("Media item not found")
+    if (!docSnap.exists()) throw new Error("Media item not found")
 
-    const mediaData = docSnap.docs[0].data() as MediaItem
+    const mediaData = docSnap.data() as MediaItem
 
     // Delete from Storage if storagePath exists
     if (mediaData.storagePath) {

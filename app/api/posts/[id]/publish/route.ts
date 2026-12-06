@@ -1,7 +1,8 @@
 
+import { getAuthedUser, isWorkspaceMember } from "@/lib/server-auth"
 import { NextResponse } from "next/server"
 import { adminDb } from "@/lib/firebase-admin"
-import { checkScheduledPosts, publishPost } from "@/lib/scheduler-service"
+import { publishPost } from "@/lib/scheduler-service"
 
 export const maxDuration = 300; // Allow up to 300 seconds for execution (Vercel Pro Limit)
 export const dynamic = 'force-dynamic';
@@ -11,6 +12,11 @@ export async function POST(
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
+        const user = await getAuthedUser(request)
+        if (!user) {
+            return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
+        }
+
         const { id: postId } = await params
         if (!adminDb) throw new Error("Database not initialized")
 
@@ -23,6 +29,16 @@ export async function POST(
         }
 
         const postData = postSnap.data() || {}
+
+        const allowed =
+            postData.userId === user.uid ||
+            (!!postData.workspaceId && (await isWorkspaceMember(postData.workspaceId, user.uid)))
+        if (!allowed) {
+            return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
+        }
+        if (postData.status === "publishing" || postData.status === "published") {
+            return NextResponse.json({ success: false, error: `Post is already ${postData.status}.` }, { status: 409 })
+        }
 
         // Set scheduledFor to now if it's in the future and the user wants to publish now
         // And ensure status is scheduled so publishPost accepts it (though publishPost logic doesn't strictly check status before running, it updates it)

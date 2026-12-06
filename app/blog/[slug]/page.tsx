@@ -31,6 +31,7 @@ export default function BlogPostPage() {
                 const q = query(
                     collection(firebaseDb, "blog_posts"),
                     where("slug", "==", slug.toLowerCase()),
+                    where("status", "==", "published"),
                     limit(1)
                 )
                 const querySnapshot = await getDocs(q)
@@ -50,6 +51,7 @@ export default function BlogPostPage() {
                     const q2 = query(
                         collection(firebaseDb, "blog_posts"),
                         where("slug", "==", slug),
+                        where("status", "==", "published"),
                         limit(1)
                     )
                     const snap2 = await getDocs(q2)

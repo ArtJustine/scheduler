@@ -1,5 +1,6 @@
 "use client"
 
+import { authFetch } from "@/lib/auth-fetch"
 import Link from "next/link"
 import { Clock, MoreHorizontal, Send, Edit2, Trash2, Play, AlertCircle } from "lucide-react"
 
@@ -117,7 +118,7 @@ export function CalendarPostList({ date, posts, onEdit, onDelete }: CalendarPost
                             className="cursor-pointer text-sm font-medium py-2.5 rounded-xl px-3 flex items-center gap-3 focus:bg-primary/10 focus:text-primary transition-all group/item data-[highlighted]:bg-primary/10"
                             onClick={async () => {
                               try {
-                                const res = await fetch(`/api/posts/${post.id}/publish`, { method: "POST" })
+                                const res = await authFetch(`/api/posts/${post.id}/publish`, { method: "POST" })
                                 const data = await res.json()
                                 if (data.success) {
                                   toast({

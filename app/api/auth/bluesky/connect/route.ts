@@ -1,3 +1,4 @@
+import { getAuthedUser, isWorkspaceMember } from "@/lib/server-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { loginBluesky } from "@/lib/bluesky-service"
 import { adminDb } from "@/lib/firebase-admin"
@@ -5,10 +6,20 @@ import { adminDb } from "@/lib/firebase-admin"
 
 export async function POST(request: NextRequest) {
     try {
-        const body = await request.json()
-        const { identifier, appPassword, userId, workspaceId } = body
+        const user = await getAuthedUser(request)
+        if (!user) {
+            return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
+        }
+        const userId = user.uid
 
-        if (!identifier || !appPassword || !userId) {
+        const body = await request.json()
+        const { identifier, appPassword, workspaceId } = body
+
+        if (workspaceId && !(await isWorkspaceMember(workspaceId, userId))) {
+            return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
+        }
+
+        if (!identifier || !appPassword) {
             return NextResponse.json(
                 { success: false, error: "Missing required fields" },
                 { status: 400 }

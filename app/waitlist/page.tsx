@@ -23,8 +23,12 @@ export default function WaitlistPage() {
         setError("")
 
         try {
-            const { addToWaitlist } = await import("@/lib/firebase/waitlist")
-            const response = await addToWaitlist(email)
+            const res = await fetch("/api/waitlist", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email }),
+            })
+            const response = await res.json()
 
             if (!response.success) {
                 setError(response.message)

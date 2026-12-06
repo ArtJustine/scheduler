@@ -1,5 +1,6 @@
 "use client"
 
+import { authFetch } from "@/lib/auth-fetch"
 import { useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -44,7 +45,7 @@ export default function BlueskyConnectPage() {
         setIsLoading(true)
 
         try {
-            const response = await fetch("/api/auth/bluesky/connect", {
+            const response = await authFetch("/api/auth/bluesky/connect", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

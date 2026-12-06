@@ -55,6 +55,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         pathname?.startsWith("/features") ||
         pathname?.startsWith("/pricing") ||
         pathname?.startsWith("/about") ||
+        pathname?.startsWith("/u/") ||
         pathname?.startsWith("/privacy") ||
         pathname?.startsWith("/terms")
 

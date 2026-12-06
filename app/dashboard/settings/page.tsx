@@ -1,5 +1,6 @@
 "use client"
 
+import { authFetch } from "@/lib/auth-fetch"
 import type React from "react"
 
 import { useState, useEffect } from "react"
@@ -605,8 +606,7 @@ export default function SettingsPage() {
                     onClick={async () => {
                       setIsUpdating(true);
                       try {
-                        const secret = process.env.NEXT_PUBLIC_CRON_SECRET || ""
-                        const res = await fetch(`/api/cron/scheduler${secret ? `?secret=${secret}` : ""}`)
+                        const res = await authFetch("/api/cron/scheduler")
                         const data = await res.json();
                         if (data.success) {
                           toast({ title: "Scheduler Success", description: data.message });

@@ -98,10 +98,17 @@ export async function publishPost(userId: string, postId: string, post: any) {
     if (!adminDb) throw new Error("Database not initialized")
 
     const postRef = adminDb.collection("posts").doc(postId)
-    await postRef.update({
-      status: "publishing",
-      updatedAt: new Date().toISOString()
+    // Claim the post atomically so the cron job and "Publish now" can't both send it
+    const claimed = await adminDb.runTransaction(async (tx) => {
+      const current = (await tx.get(postRef)).data()
+      if (!current || current.status !== "scheduled") return false
+      tx.update(postRef, { status: "publishing", updatedAt: new Date().toISOString() })
+      return true
     })
+    if (!claimed) {
+      console.log(`publishPost: Post ${postId} already claimed or not scheduled. Skipping.`)
+      return
+    }
 
     const platforms: string[] = post.platforms || (post.platform ? [post.platform] : [])
     const results: Record<string, any> = {}

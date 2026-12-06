@@ -1,3 +1,4 @@
+import { getAuthedUser } from "@/lib/server-auth"
 import { NextRequest, NextResponse } from "next/server"
 import { GoogleGenerativeAI } from "@google/generative-ai"
 import config from "@/lib/config"
@@ -6,6 +7,10 @@ const genAI = new GoogleGenerativeAI(config.gemini.apiKey)
 
 export async function POST(req: NextRequest) {
   try {
+    if (!(await getAuthedUser(req))) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
     const { stats, platform } = await req.json()
 
     if (!stats) {

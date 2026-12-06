@@ -1,3 +1,4 @@
+import { getAuthedUser } from "@/lib/server-auth"
 import { NextResponse } from "next/server"
 import { checkScheduledPosts } from "@/lib/scheduler-service"
 import { config } from "@/lib/config"
@@ -8,28 +9,23 @@ export const dynamic = "force-dynamic"
 // Set to 60s as a safe default that works on Pro and is capped to 10s on Hobby.
 export const maxDuration = 60
 
-function isAuthorizedRequest(request: Request): boolean {
+async function isAuthorizedRequest(request: Request): Promise<boolean> {
   const expected = config.app.cronSecret
-
-  // Accept Authorization: Bearer <secret>
   const authHeader = request.headers.get("authorization")
-  const bearerToken = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null
 
-  // Also accept ?secret= query param (for manual/dashboard invocations)
-  const url = new URL(request.url)
-  const querySecret = url.searchParams.get("secret")
+  // Cron callers send Authorization: Bearer <CRON_SECRET>
+  if (expected && authHeader === `Bearer ${expected}`) return true
 
-  return (
-    bearerToken === expected ||
-    querySecret === expected ||
-    // Allow unauthenticated local dev when no secret is configured
-    (process.env.NODE_ENV !== "production" && !expected)
-  )
+  // Allow unauthenticated local dev when no secret is configured
+  if (process.env.NODE_ENV !== "production" && !expected) return true
+
+  // Admins can trigger it from the dashboard
+  return !!(await getAuthedUser(request))?.isAdmin
 }
 
 export async function GET(request: Request) {
   try {
-    if (!isAuthorizedRequest(request)) {
+    if (!(await isAuthorizedRequest(request))) {
       console.warn("Cron GET: Unauthorized")
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
@@ -47,7 +43,7 @@ export async function GET(request: Request) {
 // GitHub Actions can also POST — some curl setups default to POST
 export async function POST(request: Request) {
   try {
-    if (!isAuthorizedRequest(request)) {
+    if (!(await isAuthorizedRequest(request))) {
       console.warn("Cron POST: Unauthorized")
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }

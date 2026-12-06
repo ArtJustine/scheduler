@@ -1,12 +1,11 @@
 rules_version = '2';
 
-// Craft rules based on data in your Firestore database
-// allow write: if firestore.get(
-//    /databases/(default)/documents/users/$(request.auth.uid)).data.isAdmin;
 service firebase.storage {
   match /b/{bucket}/o {
-    match /{allPaths=**} {
-      allow read, write: if request.auth != null;
+    // Each user can only touch their own folders
+    match /{folder}/{uid}/{allPaths=**} {
+      allow read, write: if folder in ['media', 'thumbnails', 'avatars']
+                         && request.auth != null && request.auth.uid == uid;
     }
   }
 }

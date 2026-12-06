@@ -17,6 +17,11 @@ service cloud.firestore {
     function createsOwnDoc() { return signedIn() && request.resource.data.userId == request.auth.uid; }
     function keepsOwner() { return request.resource.data.userId == resource.data.userId; }
 
+    // Older posts may not have a workspaceId
+    function validWorkspace() {
+      return !('workspaceId' in request.resource.data) || isMember(request.resource.data.workspaceId);
+    }
+
     match /admins/{uid} {
       allow get: if isUser(uid);
       allow write: if false;
@@ -39,8 +44,8 @@ service cloud.firestore {
     match /posts/{postId} {
       allow get: if signedIn() && (resource == null || ownsDoc() || isMember(resource.data.workspaceId));
       allow list: if ownsDoc() || isMember(resource.data.workspaceId);
-      allow create: if createsOwnDoc() && isMember(request.resource.data.workspaceId);
-      allow update: if ownsDoc() && keepsOwner() && isMember(request.resource.data.workspaceId);
+      allow create: if createsOwnDoc() && validWorkspace();
+      allow update: if ownsDoc() && keepsOwner() && validWorkspace();
       allow delete: if ownsDoc();
     }
 

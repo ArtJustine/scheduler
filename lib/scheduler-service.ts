@@ -22,6 +22,9 @@ async function markStuckPosts() {
   )
 }
 
+// How many due posts publish at the same time in one run
+const PUBLISH_BATCH_SIZE = 4
+
 // Function to check for scheduled posts that need to be published
 export async function checkScheduledPosts() {
   console.log("checkScheduledPosts: Initializing...")
@@ -36,40 +39,40 @@ export async function checkScheduledPosts() {
     const now = new Date().toISOString()
     console.log(`checkScheduledPosts: Current time (UTC): ${now}`)
 
-    // Query the posts collection for scheduled posts
+    // Only fetch posts that are due. This needs a Firestore index on status + scheduledFor.
+    // If the index is not created yet, fall back to reading every scheduled post so nothing stops working.
     const postsRef = adminDb.collection("posts")
-    console.log("checkScheduledPosts: Querying Firestore for status == 'scheduled'...")
-    const snapshot = await postsRef
-      .where("status", "==", "scheduled")
-      .get()
+    let due: FirebaseFirestore.QueryDocumentSnapshot[]
+    try {
+      const snapshot = await postsRef.where("status", "==", "scheduled").where("scheduledFor", "<=", now).get()
+      due = snapshot.docs
+    } catch (queryErr: any) {
+      console.warn(`checkScheduledPosts: Due-only query failed (${queryErr?.message}). Create the index from the link in this message. Falling back to the full query.`)
+      const snapshot = await postsRef.where("status", "==", "scheduled").get()
+      due = snapshot.docs.filter((d) => (d.data().scheduledFor as string) <= now)
+    }
 
-    console.log(`checkScheduledPosts: Found ${snapshot.size} total posts with status 'scheduled'`)
+    console.log(`checkScheduledPosts: ${due.length} post(s) due`)
 
-    let processedCount = 0
     let publishedCount = 0
 
-    // Iterate through each scheduled post in parallel
-    const publishPromises = snapshot.docs.map(async (doc) => {
-      const post = doc.data()
-      console.log(`checkScheduledPosts: Analyzing post ${doc.id} | Scheduled for: ${post.scheduledFor}`)
+    // A few at a time so a busy minute does not download and upload every video at once
+    for (let i = 0; i < due.length; i += PUBLISH_BATCH_SIZE) {
+      const batch = due.slice(i, i + PUBLISH_BATCH_SIZE)
+      await Promise.allSettled(
+        batch.map(async (doc) => {
+          const post = doc.data()
+          try {
+            await publishPost(post.userId, doc.id, post)
+            publishedCount++
+          } catch (publishErr) {
+            console.error(`checkScheduledPosts: Failed to publish post ${doc.id}:`, publishErr)
+          }
+        })
+      )
+    }
 
-      // Check time client-side
-      if (post.scheduledFor <= now) {
-        console.log(`checkScheduledPosts: Post ${doc.id} is due for publishing!`)
-        processedCount++
-        try {
-          await publishPost(post.userId, doc.id, post)
-          publishedCount++
-        } catch (publishErr) {
-          console.error(`checkScheduledPosts: Failed to publish post ${doc.id}:`, publishErr)
-        }
-      } else {
-        console.log(`checkScheduledPosts: Post ${doc.id} is scheduled for the future (${post.scheduledFor}). Skipping.`)
-      }
-    })
-
-    await Promise.allSettled(publishPromises)
-
+    const processedCount = due.length
     console.log(`checkScheduledPosts: Finished. Processed ${processedCount} due posts, ${publishedCount} succeeded.`)
   } catch (error) {
     console.error("checkScheduledPosts: Critical error:", error)

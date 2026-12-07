@@ -10,7 +10,8 @@ import { useToast } from "@/components/ui/use-toast"
 import { useAuth } from "@/lib/auth-provider"
 import { authFetch } from "@/lib/auth-fetch"
 import { getActiveWorkspace } from "@/lib/firebase/workspaces"
-import { AlertCircle, ExternalLink, Globe, Plus } from "lucide-react"
+import { AlertCircle, ExternalLink, Globe } from "lucide-react"
+import { ShopifyIcon, WordPressIcon } from "@/components/dashboard/brand-icons"
 
 type Recent = { id: string; title: string; status: string; scheduledFor: string; liveUrl: string | null; error: string | null }
 
@@ -203,7 +204,7 @@ export function WebsitesCard() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{c.name}</span>
-                      <Badge>{c.platformLabel}</Badge>
+                      <Badge variant="secondary" className="gap-1">{c.platform === "wordpress" ? <WordPressIcon className="h-3 w-3" /> : <ShopifyIcon className="h-3 w-3" />}{c.platformLabel}</Badge>
                     </div>
                     <a href={c.url} target="_blank" rel="noreferrer" className="text-sm text-muted-foreground inline-flex max-w-full items-center gap-1 break-all hover:underline">
                       {c.url.replace("https://", "")} <ExternalLink className="h-3 w-3" />
@@ -219,7 +220,7 @@ export function WebsitesCard() {
             ))}
 
             {sites.length === 0 && connections.length === 0 && !adding && (
-              <p className="text-sm text-muted-foreground">No websites yet. Add your WordPress or Shopify blog below.</p>
+              <p className="text-sm text-muted-foreground">No websites yet. Pick WordPress or Shopify below.</p>
             )}
 
             {!canConnect && (
@@ -231,11 +232,11 @@ export function WebsitesCard() {
 
             {canConnect && !adding && (
               <div className="flex flex-wrap gap-2 pt-1">
-                <Button variant="outline" size="sm" onClick={() => setAdding("wordpress")}>
-                  <Plus className="h-4 w-4 mr-1" /> Add WordPress
+                <Button variant="outline" className="h-11 gap-2 px-4" onClick={() => setAdding("wordpress")}>
+                  <WordPressIcon className="h-5 w-5 text-[#21759B]" /> WordPress
                 </Button>
-                <Button variant="outline" size="sm" onClick={() => setAdding("shopify")}>
-                  <Plus className="h-4 w-4 mr-1" /> Add Shopify blog
+                <Button variant="outline" className="h-11 gap-2 px-4" onClick={() => setAdding("shopify")}>
+                  <ShopifyIcon className="h-5 w-5 text-[#7AB55C]" /> Shopify
                 </Button>
               </div>
             )}
@@ -243,7 +244,7 @@ export function WebsitesCard() {
             {adding === "wordpress" && (
               <div className="min-w-0 space-y-4 rounded-lg border p-4">
                 <div>
-                  <p className="font-medium">Connect WordPress</p>
+                  <p className="flex items-center gap-2 font-medium"><WordPressIcon className="h-5 w-5 text-[#21759B]" /> Connect WordPress</p>
                   <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
                     <li>In WordPress, go to Users, then Profile.</li>
                     <li>Under Application Passwords, type "Chiyu" and click Add New Application Password.</li>
@@ -279,7 +280,7 @@ export function WebsitesCard() {
             {adding === "shopify" && (
               <div className="min-w-0 space-y-4 rounded-lg border p-4">
                 <div>
-                  <p className="font-medium">Connect Shopify blog</p>
+                  <p className="flex items-center gap-2 font-medium"><ShopifyIcon className="h-5 w-5 text-[#7AB55C]" /> Connect Shopify blog</p>
                   <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
                     <li>In Shopify admin, go to Settings, then Apps and sales channels, then Develop apps.</li>
                     <li>Create an app called "Chiyu" and give it the Admin API permissions read_content and write_content.</li>

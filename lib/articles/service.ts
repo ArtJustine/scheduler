@@ -2,6 +2,8 @@ import { adminDb } from "@/lib/firebase-admin"
 import { SITES, type SiteId } from "./sites"
 import { readFile, writeFile } from "./github"
 import { insertEntry, renderEntry } from "./render"
+import { loadConnectionSecret } from "./connections"
+import { publishShopify, publishWordPress } from "./platforms"
 
 const manilaDate = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Manila" })
 
@@ -18,6 +20,25 @@ export async function publishArticle(id: string) {
   if (!claimed) return
 
   try {
+    // Sites a user connected themselves (WordPress, Shopify) publish through their API
+    if (claimed.connectionId) {
+      const { conn, secret } = await loadConnectionSecret(claimed.connectionId)
+      const input = { ...(claimed as any), category: claimed.category || null }
+      const out =
+        conn.platform === "wordpress"
+          ? await publishWordPress(conn.url, secret, input)
+          : await publishShopify(new URL(conn.url).hostname, secret, conn.meta.blogId!, input)
+      await ref.update({
+        status: "published",
+        publishedAt: new Date().toISOString(),
+        liveUrl: out.liveUrl,
+        remoteId: out.remoteId,
+        error: null,
+        updatedAt: new Date().toISOString(),
+      })
+      return
+    }
+
     const site = SITES[claimed.site as SiteId]
     if (!site) throw new Error(`Unknown site: ${claimed.site}`)
 

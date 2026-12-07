@@ -6,7 +6,13 @@ import { SITES, SITE_IDS, type SiteId } from "./sites"
 
 export const isSiteConnected = (workspace: any, site: SiteId) => !!workspace?.websites?.[site]
 
-export async function getWebsites(workspaceId: string, workspace: any) {
+/** The four built-in sites (GitHub repos) belong to the owner's account. Everyone else connects their own. */
+export async function isAdminUid(uid: string) {
+  return (await adminDb.collection("admins").doc(uid).get()).exists
+}
+
+export async function getWebsites(workspaceId: string, workspace: any, isAdmin = false) {
+  if (!isAdmin) return []
   const snap = await adminDb.collection("articles").where("workspaceId", "==", workspaceId).get()
   const articles = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }))
 

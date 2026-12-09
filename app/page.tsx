@@ -1,4 +1,5 @@
 import { FloatingIcon } from "@/components/landing/floating-icon"
+import { DashboardShowcase } from "@/components/landing/dashboard-showcase"
 import { Button } from "@/components/ui/button"
 import { Calendar, Zap, ThumbsUp, Instagram, Youtube, Video, ArrowRight, Star, CheckCircle2, QrCode, Globe, Clock, Layers, ShieldCheck, Mail, Edit3, BarChart3, Facebook, Twitter, Linkedin, Play, LayoutDashboard } from "lucide-react"
 import Link from "next/link"
@@ -106,6 +107,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Dashboard showcase */}
+      <DashboardShowcase />
 
       {/* Efficiency First Section */}
       <section className="w-full py-24 bg-background relative border-y border-border/50">

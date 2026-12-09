@@ -99,7 +99,7 @@ export default function Home() {
 
             <div className="flex justify-center pt-4 md:pt-6 animate-in fade-in slide-in-from-bottom-10 duration-1000 delay-300">
               <Link href="/signup">
-                <Button size="lg" className="rounded-full bg-primary text-primary-foreground text-sm md:text-base px-8 h-12 font-bold tracking-tight transition-all hover:scale-105 active:scale-95 border-0">
+                <Button size="lg" className="rounded-full bg-primary text-primary-foreground text-sm md:text-base px-8 h-12 font-bold uppercase tracking-wider transition-all hover:scale-105 active:scale-95 border-0">
                   Join the free beta
                 </Button>
               </Link>

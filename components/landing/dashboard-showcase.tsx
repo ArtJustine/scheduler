@@ -1,5 +1,3 @@
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
 import { Clock, Sparkles, CalendarCheck, TrendingUp } from "lucide-react"
 
 /**
@@ -188,16 +186,6 @@ export function DashboardShowcase() {
           <p className="text-base md:text-xl text-slate-400 leading-relaxed">
             See what is going out, how it is doing and what to post next. No more jumping between eight apps.
           </p>
-          <div className="pt-2">
-            <Link href="/signup">
-              <Button
-                size="lg"
-                className="rounded-full bg-primary text-primary-foreground text-sm md:text-base px-8 h-12 font-bold tracking-tight transition-all hover:scale-105 active:scale-95 border-0"
-              >
-                Join the free beta
-              </Button>
-            </Link>
-          </div>
         </div>
 
         {/* Stage */}

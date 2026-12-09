@@ -1,4 +1,5 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "headers": [
     {
       "source": "/api/(.*)",
@@ -6,5 +7,12 @@
         { "key": "Cache-Control", "value": "no-store" }
       ]
     }
-  ]
+  ],
+  "schedules": {
+    "publish-due-posts": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/cron/scheduler",
+      "requestMethod": "GET"
+    }
+  }
 }

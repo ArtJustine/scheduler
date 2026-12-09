@@ -1,7 +1,7 @@
 import type { BlogArticle } from "./types"
 
 const article: BlogArticle = {
-  slug: "geo-strategy-why-high-signal-content",
+  slug: "high-signal-content-ai-search",
   title: "GEO Strategy: Why High-Signal Content Is the Only Way to Rank in the AI Era",
   description: "Stop the content treadmill. Discover why the transition to Generative Engine Optimization means your obsession with volume is actually killing your reach.",
   excerpt: "Stop the content treadmill. Discover why the transition to Generative Engine Optimization means your obsession with volume is actually killing your reach.",

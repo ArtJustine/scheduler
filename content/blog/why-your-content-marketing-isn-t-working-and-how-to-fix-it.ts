@@ -1,7 +1,7 @@
 import type { BlogArticle } from "./types"
 
 const article: BlogArticle = {
-  slug: "why-your-content-marketing-isn-t-working-and-how-to-fix-it",
+  slug: "content-marketing-not-working",
   title: "Why your content marketing isn't working (and how to fix it)",
   description: "Content marketing rarely fails because of effort or creativity. It fails because there is no system behind it. Here is how to build one.",
   excerpt: "Content marketing rarely fails because of effort or creativity. It fails because there is no system behind it. Here is how to build one.",

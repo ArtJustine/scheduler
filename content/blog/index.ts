@@ -6,7 +6,6 @@ import googleGraveyard from "./google-graveyard-why-small-creators-are-migrating
 import stopFeedingTheMachine from "./stop-feeding-the-machine-why-workflow-grit-wins-in-2026"
 import visibilityWithoutClicks from "./visibility-without-clicks-why-seo-is-dying-for-the-creator-founder"
 import geoStrategy from "./geo-strategy-why-high-signal-content"
-import highSignalContent from "./why-high-signal-content-is-the-only-way-to-rank-in-the-ai-era"
 import stopScriptingTiktoks from "./why-you-should-stop-scripting-your-tiktoks-and-start-recording-the-silence"
 import contentMarketingNotWorking from "./why-your-content-marketing-isn-t-working-and-how-to-fix-it"
 
@@ -18,7 +17,6 @@ export const blogArticles: BlogArticle[] = [
   stopFeedingTheMachine,
   visibilityWithoutClicks,
   geoStrategy,
-  highSignalContent,
   stopScriptingTiktoks,
   contentMarketingNotWorking,
 ]

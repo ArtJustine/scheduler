@@ -1,7 +1,7 @@
 import type { BlogArticle } from "./types"
 
 const article: BlogArticle = {
-  slug: "why-you-should-stop-scripting-your-tiktoks-and-start-recording-the-silence",
+  slug: "stop-scripting-tiktoks",
   title: "Why You Should Stop Scripting Your TikToks and Start Recording the Silence",
   description: "Polished scripts make short-form video feel robotic. Here is why pauses, stutters and unscripted moments build trust and keep people watching.",
   excerpt: "Polished scripts make short-form video feel robotic. Here is why pauses, stutters and unscripted moments build trust and keep people watching.",

@@ -1,7 +1,7 @@
 import type { BlogArticle } from "./types"
 
 const article: BlogArticle = {
-  slug: "your-social-calendar-is-now-a-geo-asset-most-founders-haven-t-figured-that-out-yet",
+  slug: "social-calendar-geo-asset",
   title: "Your Social Calendar Is Now a GEO Asset. Most Founders Haven't Figured That Out Yet.",
   description: "AI search engines aren't crawling your blog first. They're pulling structured, consistent social content.",
   excerpt: "AI search engines aren't crawling your blog first. They're pulling structured, consistent social content.",

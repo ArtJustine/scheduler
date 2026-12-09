@@ -1,7 +1,7 @@
 import type { BlogArticle } from "./types"
 
 const article: BlogArticle = {
-  slug: "visibility-without-clicks-why-seo-is-dying-for-the-creator-founder",
+  slug: "visibility-without-clicks",
   title: "Visibility Without Clicks: Why SEO Is Dying For The Creator-Founder",
   description: "Stop fighting for clicks and start winning citations. Learn how Generative Engine Optimization (GEO) is replacing traditional SEO for creator-founders in 2026.",
   excerpt: "Stop fighting for clicks and start winning citations. Learn how Generative Engine Optimization (GEO) is replacing traditional SEO for creator-founders in 2026.",

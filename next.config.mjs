@@ -13,6 +13,41 @@ const nextConfig = {
         destination: '/blog/facebook-group-engagement-stop-being-the-expert',
         permanent: true,
       },
+      {
+        source: '/blog/your-social-calendar-is-now-a-geo-asset-most-founders-haven-t-figured-that-out-yet',
+        destination: '/blog/social-calendar-geo-asset',
+        permanent: true,
+      },
+      {
+        source: '/blog/google-graveyard-why-small-creators-are-migrating-to-social-seo',
+        destination: '/blog/social-seo-for-small-creators',
+        permanent: true,
+      },
+      {
+        source: '/blog/visibility-without-clicks-why-seo-is-dying-for-the-creator-founder',
+        destination: '/blog/visibility-without-clicks',
+        permanent: true,
+      },
+      {
+        source: '/blog/why-you-should-stop-scripting-your-tiktoks-and-start-recording-the-silence',
+        destination: '/blog/stop-scripting-tiktoks',
+        permanent: true,
+      },
+      {
+        source: '/blog/why-your-content-marketing-isn-t-working-and-how-to-fix-it',
+        destination: '/blog/content-marketing-not-working',
+        permanent: true,
+      },
+      {
+        source: '/blog/geo-strategy-why-high-signal-content',
+        destination: '/blog/high-signal-content-ai-search',
+        permanent: true,
+      },
+      {
+        source: '/blog/why-high-signal-content-is-the-only-way-to-rank-in-the-ai-era',
+        destination: '/blog/high-signal-content-ai-search',
+        permanent: true,
+      },
     ]
   },
   // Add conservative security headers

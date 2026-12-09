@@ -1,7 +1,7 @@
 import type { BlogArticle } from "./types"
 
 const article: BlogArticle = {
-  slug: "google-graveyard-why-small-creators-are-migrating-to-social-seo",
+  slug: "social-seo-for-small-creators",
   title: "Google Graveyard: Why Small Creators are Migrating to Social SEO",
   description: "Why small creators are moving from Google SEO to Social SEO, how social algorithms push content to non-followers, and what to optimize for.",
   excerpt: "Why small creators are moving from Google SEO to Social SEO, how social algorithms push content to non-followers, and what to optimize for.",

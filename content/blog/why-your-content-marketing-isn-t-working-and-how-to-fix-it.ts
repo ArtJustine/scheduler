@@ -2,7 +2,7 @@ import type { BlogArticle } from "./types"
 
 const article: BlogArticle = {
   slug: "content-marketing-not-working",
-  title: "Why your content marketing isn't working (and how to fix it)",
+  title: "Why Your Content Marketing Isn't Working (And How To Fix It)",
   description: "Content marketing not working? It is usually a missing system, not low effort. Here is why it happens and a simple way to fix it.",
   excerpt: "Content marketing not working? It is usually a missing system, not low effort. Here is why it happens and a simple way to fix it.",
   author: "Art Gonzales",

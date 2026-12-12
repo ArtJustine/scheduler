@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next"
 import { getAllArticles } from "@/lib/blog"
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages: MetadataRoute.Sitemap = ["", "/features", "/about", "/blog", "/waitlist", "/privacy", "/terms"].map(
+  const pages: MetadataRoute.Sitemap = ["", "/features", "/features/schedule-tiktok-reels-shorts", "/about", "/blog", "/waitlist", "/privacy", "/terms"].map(
     (path) => ({
       url: `https://chiyusocial.com${path}`,
     })

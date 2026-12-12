@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button"
-import { Calendar, BarChart3, Video, Linkedin, Layers, Link as LucideLink, Bot, Globe } from "lucide-react"
+import { Calendar, BarChart3, Video, Linkedin, Layers, Link as LucideLink, Bot, Globe, ArrowRight } from "lucide-react"
 import Link from "next/link"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
@@ -43,6 +43,7 @@ const rows = [
         tag: "Short videos",
         title: "Post videos to TikTok, Reels and Shorts",
         text: "Upload a video once and send it to TikTok, Instagram Reels and YouTube Shorts. Chiyu tells you if a platform won't take it before you schedule.",
+        href: "/features/schedule-tiktok-reels-shorts",
         tint: "bg-primary/10 border-primary/20 text-primary",
         glow: "bg-primary/20",
     },
@@ -198,8 +199,15 @@ export default function FeaturesPage() {
                                         <r.icon className="h-4 w-4" />
                                         <span>{r.tag}</span>
                                     </div>
-                                    <h3 className="text-3xl md:text-5xl font-bold font-heading leading-tight">{r.title}</h3>
+                                    <h3 className="text-3xl md:text-5xl font-bold font-heading leading-tight">
+                                        {r.href ? <Link href={r.href} className="hover:text-primary transition-colors">{r.title}</Link> : r.title}
+                                    </h3>
                                     <p className="text-slate-600 dark:text-gray-400 text-lg leading-relaxed">{r.text}</p>
+                                    {r.href && (
+                                        <Link href={r.href} className="inline-flex items-center gap-2 font-semibold text-primary hover:underline">
+                                            How video scheduling works <ArrowRight className="h-4 w-4" />
+                                        </Link>
+                                    )}
                                 </div>
                                 <div className={`relative group ${i % 2 ? "md:order-1" : ""}`}>
                                     <div className={`absolute inset-0 ${r.glow} blur-[100px] rounded-full opacity-40`} />
